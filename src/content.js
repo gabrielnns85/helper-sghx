@@ -2,6 +2,7 @@
 import { createBridgeClient } from './core/bridge-client.js';
 import { createFeatureRegistry } from './features/index.js';
 import { createAutoLoginFeature } from './features/auto-login/index.js';
+import { createPatientDataFeature } from './features/patient-data/index.js';
 import { createQueueRefreshFeature } from './features/queue-refresh/index.js';
 import { watchScreen } from './core/screen/index.js';
 import { SITE } from './core/sites.js';
@@ -27,6 +28,7 @@ async function main() {
   const features = createFeatureRegistry();
   features.register(createAutoLoginFeature());
   features.register(createQueueRefreshFeature());
+  features.register(createPatientDataFeature());
 
   // Tela ativa do SGHx: as funcionalidades usam screen.current() e screen.subscribe().
   const screen = watchScreen();
