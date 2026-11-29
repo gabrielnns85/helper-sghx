@@ -52,7 +52,23 @@
         "DscCid": null
       }
     }'>
-      <ul class="abas"><li id="TabPrincipalConsulta_3">Avaliação</li></ul>
+      <ul class="abas"><li id="TabPrincipalConsulta_2">Objetivo</li><li id="TabPrincipalConsulta_3">Avaliação</li></ul>
+
+      <!-- Aba Objetivo oculta (consulta complementar): os inputs seguem no DOM, sem id/name, achados pelo label. -->
+      <div id="TabPrincipalConsulta_2_conteudo" style="display: none;">
+        <fieldset>
+          <legend>Dados Vitais</legend>
+          <div class="form-group"><label>P.A. (mmHg)</label><input type="text" class="form-input" value="120/080"></div>
+          <div class="form-group"><label>Temp. (ºC)</label><input type="text" class="form-input" value="36,5"></div>
+          <div class="form-group"><label>Peso (Kg)</label><input type="text" class="form-input" value="22,000"></div>
+          <div class="form-group"><label>Altura (m)</label><input type="text" class="form-input" value="1,100"></div>
+          <div class="form-group"><label>Massa Corporal</label><input type="text" class="form-input" value="18,2"></div>
+          <div class="form-group"><label>Freq. Card./Pulso (bpm)</label><input type="text" class="form-input" value="88"></div>
+          <div class="form-group"><label>Freq. Resp. (mrm)</label><input type="text" class="form-input" value="18"></div>
+          <div class="form-group"><label>Glicemia Capilar (mg/dL)</label><input type="text" class="form-input" value="95"></div>
+          <div class="form-group"><label>Saturação (%O2)</label><input type="text" class="form-input" value="97"></div>
+        </fieldset>
+      </div>
 
       <fieldset>
         <legend>Diagnóstico Oncológico</legend>

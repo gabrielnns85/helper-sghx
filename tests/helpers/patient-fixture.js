@@ -20,6 +20,18 @@ const principalFieldset = () =>
 const cidInput = (label) =>
   [...principalFieldset().querySelectorAll('label')].find((l) => l.textContent.trim() === label).closest('div').querySelector('input');
 
+/** Preenche (ou limpa, com '') o input de um sinal vital da aba Objetivo, achado pelo texto do label. */
+export function setVital(label, value) {
+  const found = [...document.querySelectorAll('#Consulta_Modal label')].find((l) => l.textContent.trim() === label);
+  found.closest('div').querySelector('input').value = value;
+}
+
+/** Remove o bloco de um sinal vital (label e input), como se a tela não o tivesse. */
+export function removeVital(label) {
+  const found = [...document.querySelectorAll('#Consulta_Modal label')].find((l) => l.textContent.trim() === label);
+  found.closest('div').remove();
+}
+
 /** Muda o `data-model` do painel do paciente (como o Knockout faria ao trocar de paciente). */
 export const patchPainel = (patch) => patchModel(PAINEL, patch);
 /** Muda o `data-model` do #Consulta_Container; `Atendimento` é mesclado. */

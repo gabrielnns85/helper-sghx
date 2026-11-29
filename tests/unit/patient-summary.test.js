@@ -22,13 +22,22 @@ const PATIENT = Object.freeze({
   phones: Object.freeze({ cell: '11900000000', landline: '1130000000', home: null }),
   entry: Object.freeze({ date: '29/11/2026', time: '15:34' }),
   cid: Object.freeze({ code: 'X000', description: 'DESCRICAO TESTE' }),
+  vitals: Object.freeze({
+    bloodPressure: Object.freeze({ systolic: 120, diastolic: 80 }),
+    temperature: 36.5,
+    heartRate: 88,
+    respiratoryRate: 18,
+    oxygenSaturation: 97,
+    weightKg: 22,
+    heightM: 1.1,
+  }),
 });
 
 const rowsByKey = (patient) => Object.fromEntries(buildSummary(patient).map((row) => [row.key, row]));
 
 describe('buildSummary', () => {
-  it('tem exatamente as seis linhas da issue, nesta ordem', () => {
-    expect(buildSummary(PATIENT).map((row) => row.key)).toEqual(['name', 'ageBirth', 'sex', 'susCard', 'cid', 'entry']);
+  it('tem as linhas da issue mais o peso, nesta ordem', () => {
+    expect(buildSummary(PATIENT).map((row) => row.key)).toEqual(['name', 'ageBirth', 'sex', 'weight', 'susCard', 'cid', 'entry']);
   });
 
   it('cada linha tem rótulo e valor em texto, e a lista é congelada', () => {
@@ -45,6 +54,7 @@ describe('buildSummary', () => {
     expect(rows.name.value).toBe('PACIENTE SINTETICO');
     expect(rows.ageBirth.value).toBe('36 anos · 17/05/1990');
     expect(rows.sex.value).toBe('Masculino');
+    expect(rows.weight.value).toBe('22 kg');
     expect(rows.susCard.value).toBe('700000000000001');
     expect(rows.cid.value).toContain('DESCRICAO TESTE');
     expect(rows.entry.value).toBe('29/11/2026 15:34');
@@ -60,6 +70,17 @@ describe('buildSummary', () => {
 
   it('entrada desconhecida aparece como não informada', () => {
     expect(rowsByKey({ ...PATIENT, entry: null }).entry.value).toMatch(/^(—|não informad)/i);
+  });
+
+  it('mostra o peso com vírgula e "—" sem peso', () => {
+    expect(rowsByKey({ ...PATIENT, vitals: { ...PATIENT.vitals, weightKg: 7.5 } }).weight.value).toBe('7,5 kg');
+    expect(rowsByKey({ ...PATIENT, vitals: { ...PATIENT.vitals, weightKg: null } }).weight.value).toBe('—');
+    expect(rowsByKey({ ...PATIENT, vitals: undefined }).weight.value).toBe('—');
+  });
+
+  it('não mostra os demais sinais vitais', () => {
+    const text = JSON.stringify(buildSummary(PATIENT));
+    for (const hidden of ['120', '36,5', '36.5', '88', '97', '1,1 m']) expect(text).not.toContain(hidden);
   });
 
   it('não vaza mãe, endereço, telefones, CPF nem prontuário', () => {

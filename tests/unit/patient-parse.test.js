@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { clearFixture } from '../helpers/load-fixture.js';
-import { FAKE_CPF, FAKE_SUS, loadPatientFixture } from '../helpers/patient-fixture.js';
+import { FAKE_CPF, FAKE_SUS, loadPatientFixture, setVital } from '../helpers/patient-fixture.js';
 import { parsePatient } from '../../src/features/patient-data/parse.js';
 
 /*
@@ -40,6 +40,15 @@ describe('parsePatient: identificação', () => {
       },
       phones: { cell: '11900000000', landline: '1130000000', home: null },
       cid: { code: 'X000', description: 'DESCRICAO TESTE' },
+      vitals: {
+        bloodPressure: { systolic: 120, diastolic: 80 },
+        temperature: 36.5,
+        heartRate: 88,
+        respiratoryRate: 18,
+        oxygenSaturation: 97,
+        weightKg: 22,
+        heightM: 1.1,
+      },
     });
   });
 
@@ -187,5 +196,19 @@ describe('parsePatient: imutabilidade e somente leitura', () => {
     const b = parsePatient(document);
     expect(a).toEqual(b);
     expect(a).not.toBe(b);
+  });
+});
+
+describe('parsePatient: sinais vitais e peso', () => {
+  it('traz os sinais vitais congelados em `vitals`', () => {
+    const patient = read();
+    expect(patient.vitals.weightKg).toBe(22);
+    expect(Object.isFrozen(patient.vitals)).toBe(true);
+  });
+
+  it('muda o peso quando o campo da aba Objetivo muda', () => {
+    loadPatientFixture();
+    setVital('Peso (Kg)', '25,500');
+    expect(parsePatient(document).vitals.weightKg).toBe(25.5);
   });
 });
