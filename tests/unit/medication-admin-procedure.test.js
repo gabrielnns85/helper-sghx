@@ -111,7 +111,7 @@ describe('fillClinicalNotes: dados clínicos (mínimo de 20 caracteres)', () => 
   it('preenche quando o campo está vazio', async () => {
     fake = installFakeSghx();
     await openSolicitacao();
-    expect(fillClinicalNotes('ADMINISTRAÇÃO DE MEDICAÇÃO: DICLOFENACO', FAST)).toBe(true);
+    await expect(fillClinicalNotes('ADMINISTRAÇÃO DE MEDICAÇÃO: DICLOFENACO', FAST)).resolves.toBe(true);
     expect(document.querySelector('#idTextAreaDadosClinicos').value).toBe('ADMINISTRAÇÃO DE MEDICAÇÃO: DICLOFENACO');
   });
 
@@ -119,14 +119,14 @@ describe('fillClinicalNotes: dados clínicos (mínimo de 20 caracteres)', () => 
     fake = installFakeSghx();
     await openSolicitacao();
     document.querySelector('#idTextAreaDadosClinicos').value = 'TEXTO DO MÉDICO';
-    expect(fillClinicalNotes('ADMINISTRAÇÃO DE MEDICAÇÃO: DICLOFENACO', FAST)).toBe(false);
+    await expect(fillClinicalNotes('ADMINISTRAÇÃO DE MEDICAÇÃO: DICLOFENACO', FAST)).resolves.toBe(false);
     expect(document.querySelector('#idTextAreaDadosClinicos').value).toBe('TEXTO DO MÉDICO');
   });
 
   it(`recusa texto com menos de ${CLINICAL_NOTES_MIN} caracteres`, async () => {
     fake = installFakeSghx();
     await openSolicitacao();
-    expect(() => fillClinicalNotes('CURTO', FAST)).toThrow(/20 caracteres/);
+    await expect(fillClinicalNotes('CURTO', FAST)).rejects.toThrow(/20 caracteres/);
   });
 });
 

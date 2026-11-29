@@ -160,3 +160,38 @@ export function autoDismissDialogs(rules, { root = document, onDismiss, onError 
     },
   };
 }
+
+/** Erro de um pop-up que o SGHx abriu no meio da automação; `dialog` traz o pop-up (fica aberto). */
+export class SghxDialogError extends DomHelperError {
+  constructor(dialog) {
+    super(`O SGHx avisou: "${dialog.message || dialog.title}"`);
+    this.dialog = dialog;
+  }
+}
+
+/**
+ * Espera `condition()` ficar verdadeira ou um pop-up NOVO aparecer (fora de `before`, a lista de
+ * elementos de pop-up de antes da ação). Com pop-up novo, lança SghxDialogError e deixa o pop-up
+ * aberto: avisos clínicos (alergia, item pendente de entrega…) são para o médico ler.
+ *
+ * @param {() => any} condition
+ * @param {{ before: Element[], root?: ParentNode, timeout?: number, description?: string }} opts
+ * @returns {Promise<any>} o valor da condição
+ */
+export async function waitUnlessDialog(condition, { before, root = document, timeout, description } = {}) {
+  const skip = new Set(before ?? []);
+  const outcome = await waitFor(
+    () => {
+      const dialog = getOpenDialogs({ root }).filter((d) => !skip.has(d.el)).at(-1);
+      if (dialog) return { dialog };
+      const value = condition();
+      return value ? { value } : null;
+    },
+    { root, timeout, description },
+  );
+  if (outcome.dialog) throw new SghxDialogError(outcome.dialog);
+  return outcome.value;
+}
+
+/** Elementos dos pop-ups abertos agora: o `before` do waitUnlessDialog. */
+export const openDialogElements = ({ root = document } = {}) => getOpenDialogs({ root }).map((d) => d.el);
