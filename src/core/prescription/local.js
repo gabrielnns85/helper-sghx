@@ -18,7 +18,7 @@ const POSOLOGY = Object.freeze({
   modal: '#PosologiaMedicamentoModal',
   text: 'textarea[data-bind*="Posologia_Descricao"]',
   save: '#PosologiaMedicamentoModalToolbar_Salvar', // só leva o texto para a linha
-  shown: 'abbr.posologia',
+  original: 'data-dsc-posologia-original',
 });
 
 /** As vias da linha só chegam depois que o SGHx carrega o medicamento escolhido. */
