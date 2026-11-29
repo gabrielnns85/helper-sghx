@@ -18,7 +18,6 @@ const PATIENT = Object.freeze({
   sex: 'M',
   susCard: '700000000000001',
   cpf: '00000000019',
-  medicalRecord: '782657',
   address: Object.freeze({ street: 'RUA SINTETICA', number: '100', complement: 'AP 1', district: 'BAIRRO TESTE', city: 'CIDADE TESTE / SP', formatted: 'RUA SINTETICA, 100 AP 1 - BAIRRO TESTE - CIDADE TESTE / SP' }),
   phones: Object.freeze({ cell: '11900000000', landline: '1130000000', home: null }),
   entry: Object.freeze({ date: '29/11/2026', time: '15:34' }),
