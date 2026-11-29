@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { clearFixture } from '../helpers/load-fixture.js';
-import { loadPatientFixture, patchContainer, patchPainel, setCid } from '../helpers/patient-fixture.js';
+import { loadPatientFixture, patchContainer, patchPainel, setCid, setVital } from '../helpers/patient-fixture.js';
 import { createPatientDataFeature } from '../../src/features/patient-data/index.js';
 import { bindSessionToScreen } from '../../src/core/storage/session-lifecycle.js';
 import { SCREEN } from '../../src/core/screen/index.js';
@@ -126,6 +126,37 @@ describe('patient-data: leitura ao abrir o atendimento', () => {
     await t.tick(POLL_MS * 5);
     expect(t.session.set).toHaveBeenCalledTimes(1);
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe('patient-data: sinais vitais e peso', () => {
+  it('grava os sinais vitais na sessão, junto com o paciente', async () => {
+    const t = await setup();
+    expect(lastSaved(t.session).vitals).toEqual({
+      bloodPressure: { systolic: 120, diastolic: 80 },
+      temperature: 36.5,
+      heartRate: 88,
+      respiratoryRate: 18,
+      oxygenSaturation: 97,
+      weightKg: 22,
+      heightM: 1.1,
+    });
+  });
+
+  it('relê e regrava quando o peso muda', async () => {
+    const t = await setup();
+    setVital('Peso (Kg)', '23,400');
+    await t.tick();
+    expect(t.session.set).toHaveBeenCalledTimes(2);
+    expect(lastSaved(t.session).vitals.weightKg).toBe(23.4);
+  });
+
+  it('mostra o peso no resumo do painel, mas não os demais sinais', async () => {
+    const t = await setup();
+    t.render();
+    expect(t.el.querySelector('[data-role=weight]').textContent).toBe('22 kg');
+    expect(t.el.textContent).not.toContain('120');
+    expect(t.el.textContent).not.toContain('36,5');
   });
 });
 
