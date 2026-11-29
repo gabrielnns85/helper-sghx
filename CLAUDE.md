@@ -10,7 +10,7 @@
 
 ## ECC é o padrão para tudo que envolve código
 
-O plugin **ECC** (`ecc@ecc`, instalado globalmente) é **preferido ao comportamento padrão do Claude Code**. Antes de criar, alterar, revisar, depurar ou refatorar código, **procure primeiro o agente, comando ou skill do ECC** que cubra a tarefa e use-o. Só siga sem ECC se nenhum se aplicar — e diga isso explicitamente. Se o plugin não estiver disponível na sessão, avise antes de continuar.
+O plugin **ECC** (`ecc@ecc`, habilitado para este projeto pelo `.claude/settings.json`) é **preferido ao comportamento padrão do Claude Code**. Antes de criar, alterar, revisar, depurar ou refatorar código, **procure primeiro o agente, comando ou skill do ECC** que cubra a tarefa e use-o. Só siga sem ECC se nenhum se aplicar — e diga isso explicitamente. Se o plugin não estiver disponível na sessão, avise antes de continuar.
 
 ### Fluxo de uma issue
 
@@ -33,4 +33,4 @@ O plugin **ECC** (`ecc@ecc`, instalado globalmente) é **preferido ao comportame
 | Build / testes quebrados | `/ecc:build-fix` (`build-error-resolver`) |
 | Limpeza e documentação | `refactor-cleaner`, `doc-updater` |
 
-Instalação (uma vez, dentro do Claude Code): `/plugin marketplace add https://github.com/affaan-m/ECC` e `/plugin install ecc@ecc`.
+Ao abrir o repositório, o Claude Code oferece instalar o ECC (marketplace e plugin declarados no `.claude/settings.json`). Ajustes pessoais vão em `.claude/settings.local.json`, que não é versionado.
