@@ -45,8 +45,22 @@ describe('addLocalUseItem: Farmácia Básica com Uso Local', () => {
     expect(row.querySelector('select.comboViaAdm').value).toBe('2');
     expect(row.querySelector('input.quantidade').value).toBe('1');
     expect(row.querySelector('input.usoLocal').checked).toBe(true);
-    expect(row.querySelector('abbr.posologia').textContent).toBe('APLICAR 1 AMPOLA IM AGORA');
+    expect(row.getAttribute('data-dsc-posologia-original')).toBe('APLICAR 1 AMPOLA IM AGORA');
     expect(controlType).toBe('5');
+  });
+
+  it('Inserir ignorado enquanto a prescrição carrega: clica de novo e insere uma linha só', async () => {
+    fake = installFakeSghx({ ignoredInserts: 2 });
+    await openPrescription();
+    await addLocalUseItem(HALOPERIDOL, { bridge: fake.bridge, timeout: 3000 });
+    expect(fake.log.inserts).toBe(3);
+    expect(document.querySelectorAll('#PrescricaoMedicamento_GridFarmaciaBasica tr')).toHaveLength(1);
+  });
+
+  it('Inserir que nunca responde: erro claro depois do tempo limite', async () => {
+    fake = installFakeSghx({ ignoredInserts: 1000 });
+    await openPrescription();
+    await expect(addLocalUseItem(HALOPERIDOL, { bridge: fake.bridge, timeout: 1200 })).rejects.toThrow(/linha nova/);
   });
 
   it('troca o "." que o SGHx põe nas Recomendações pela posologia', async () => {
@@ -109,7 +123,8 @@ describe('addExternalItem: medicamento externo (prescrição domiciliar)', () =>
     expect(fake.bridge.calls.at(-1).payload.value).toBe('DIPIRONA 500MG COMPRIMIDO');
     expect(row.querySelector('select.comboViaAdmExterno').value).toBe('1');
     expect(row.querySelector('input.quantidadeExterno').value).toBe('10');
-    expect(row.querySelector('abbr.posologiaExterno').textContent).toBe('TOMAR 1 COMPRIMIDO DE 6/6 HORAS SE DOR OU FEBRE');
+    expect(row.getAttribute('data-dsc-posologia-original-externo')).toBe('TOMAR 1 COMPRIMIDO DE 6/6 HORAS SE DOR OU FEBRE');
+    expect(row.querySelector('abbr.posologiaExterno').textContent).toMatch(/\.\.\.$/); // a tela abrevia
     expect(fake.log.saves).toEqual([]);
   });
 

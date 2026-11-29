@@ -79,10 +79,27 @@ describe('addProcedure: pesquisa e seleciona o procedimento', () => {
     expect(fake.log.checkedInternal).toEqual([305]);
   });
 
-  it('procedimento ausente da pesquisa: erro claro e pesquisa fechada não fica pendurada', async () => {
+  it('pesquisa pela descrição do procedimento (a grade da pesquisa abre vazia)', async () => {
+    fake = installFakeSghx();
+    await openSolicitacao();
+    await addProcedure(PROCEDURES.VO, FAST);
+    expect(fake.log.searches).toEqual(['ADMINISTRACAO DE MEDICAMENTOS POR VIA ORAL']);
+  });
+
+  it('procedimento ausente da pesquisa: erro claro e a pesquisa é fechada', async () => {
     fake = installFakeSghx({ searchRows: [] });
     await openSolicitacao();
     await expect(addProcedure(PROCEDURES.SC, FAST)).rejects.toThrow(/0301100225.*não encontrado na pesquisa/);
+    expect(document.querySelector('#modalPesquisaProcedimentoCompleto')).toBeNull();
+  });
+
+  it('não duplica: com a linha já na grade (rodada anterior), devolve a mesma', async () => {
+    fake = installFakeSghx();
+    await openSolicitacao();
+    const first = await addProcedure(PROCEDURES.IM, FAST);
+    const second = await addProcedure(PROCEDURES.IM, FAST);
+    expect(second).toBe(first);
+    expect(fake.log.checkedInternal).toEqual([4690]);
   });
 });
 
