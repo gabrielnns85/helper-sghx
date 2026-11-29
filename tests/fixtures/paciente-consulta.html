@@ -1,0 +1,76 @@
+<!--
+  Fixture SINTÉTICA (leitura dos dados do paciente, issue #16): Consulta Médica aberta, com o painel do
+  paciente, o #Consulta_Container e a aba Avaliação. Estrutura conferida no SGHx v5.161 (skill sghx,
+  MAPA.md §2 e §3); nomes, datas, endereço e CID são inventados.
+  Os números com cara de dado pessoal (Cartão SUS, CPF) ficam de fora de propósito: a trava de privacidade
+  das fixtures os recusaria. Os testes os injetam por tests/helpers/patient-fixture.js.
+-->
+<div id="Consulta_Modal" class="lightbox" style="display: block;">
+  <div class="light-content-box -form">
+    <div class="title-modal"><h3 class="title3">Consulta Médica</h3></div>
+    <div id="Consulta_RecebeDadosUsuario">
+      <div class="PainelDadosUsuario" data-model='{
+        "CodUsuario": 782657,
+        "NomUsuario": "PACIENTE SINTETICO",
+        "NomOficialSocial": "NOME SOCIAL SINTETICO",
+        "NomMae": "MAE SINTETICA",
+        "DtNascimento": "17/05/1990 00:00:00",
+        "TpSexo": "M",
+        "NumCartaoNacional": 0,
+        "NumCpf": "",
+        "NumProntuario": "782657",
+        "Idade": "36 anos",
+        "NumIdade": 36,
+        "DscEndereco": "RUA SINTETICA",
+        "NumResidencia": 100,
+        "DscComplemento": "AP 1",
+        "DscBairro": "BAIRRO TESTE",
+        "DscMunicipio": "CIDADE TESTE / SP",
+        "EnderecoFormatado": "RUA SINTETICA, 100 AP 1 - BAIRRO TESTE - CIDADE TESTE / SP",
+        "TelefonesUsuarioCel": "CEL:(11)900000000 ",
+        "TelefonesUsuarioTel": " TEL:(11)30000000",
+        "TelefonesUsuarioTelDom": " ",
+        "TelefonesUsuarioCont": null,
+        "ListaAlertas": [],
+        "ListaObservacoes": []
+      }'>
+        <div class="cabecalho">PACIENTE SINTETICO</div>
+      </div>
+    </div>
+    <div id="Consulta_Container" class="Consulta_Container" data-model='{
+      "NumAtendimento": 1001,
+      "SeqItemAtendimento": 3,
+      "DataInicioConsulta": "29/11/2026 16:20:11",
+      "Atendimento": {
+        "NumAtendimento": 1001,
+        "SeqItemAtendimento": 3,
+        "CodUsuario": 782657,
+        "NomUsuario": "PACIENTE SINTETICO - 36 ANO(S) - Hr.Entrada: 15:34 - Espera: 00:46:11",
+        "TipoSexo": "M",
+        "NumIdade": 36,
+        "CodCid": null,
+        "DscCid": null
+      }
+    }'>
+      <ul class="abas"><li id="TabPrincipalConsulta_3">Avaliação</li></ul>
+
+      <fieldset>
+        <legend>Diagnóstico Oncológico</legend>
+        <div class="form-group"><label>CID Oncológico</label><input type="text" class="form-input" value="" disabled></div>
+        <div class="form-group"><label>Categoria/SubCategoria</label><input type="text" class="form-input" value="" disabled></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Diagnóstico Principal</legend>
+        <div class="form-group"><label>CID10</label><input type="text" class="form-input" value="X000" disabled></div>
+        <div class="form-group"><label>Categoria/SubCategoria</label><input type="text" class="form-input" value="CATEGORIA TESTE / DESCRICAO TESTE" disabled></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Diagnósticos Secundários</legend>
+        <div class="form-group"><label>CID10</label><input type="text" class="form-input" value="Y999" disabled></div>
+        <div class="form-group"><label>Categoria/SubCategoria</label><input type="text" class="form-input" value="OUTRA CATEGORIA / OUTRA DESCRICAO" disabled></div>
+      </fieldset>
+    </div>
+  </div>
+</div>
