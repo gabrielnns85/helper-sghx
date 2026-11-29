@@ -3,6 +3,8 @@
 // Funções puras, sem rede e sem console: o HTML é dado de paciente e não deve sair daqui inteiro.
 
 const HISTORY_DAYS = 30;
+/** Quanto a ponte espera a página responder o Índice (o cliente da ponte espera um pouco mais). */
+export const HISTORY_TIMEOUT_MS = 10_000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ACOLHIMENTO_ACTION = '3';
 const DATE_TIME = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/;

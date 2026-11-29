@@ -1,6 +1,6 @@
 import { createResponse } from './bridge-protocol.js';
 import { setPageFieldValue } from './dom/page-fields.js';
-import { historyRange, parseAcolhimentoEntries } from './history.js';
+import { HISTORY_TIMEOUT_MS, historyRange, parseAcolhimentoEntries } from './history.js';
 
 /** Modal "Certificado em Nuvem" da tela de login (skill sghx, MAPA.md §1 passo 2a). */
 const CLOUD_PROVIDER_MODAL = '#modalProvedorCertificado';
@@ -34,7 +34,6 @@ function submitCloudProvider(win) {
 /** Índice do Histórico: só leitura, o mesmo pedido da aba Histórico (MAPA.md §16). */
 const HISTORY_ENDPOINT = 'CompartilhadoHistoricoUsuario/BuscaGridIndice';
 const HISTORY_INDEX_VISUALIZATION = '2';
-const HISTORY_TIMEOUT_MS = 10_000;
 
 /**
  * Pede o Índice do Histórico pelo `ajax` da própria página e devolve SÓ os acolhimentos parseados
@@ -53,11 +52,16 @@ function fetchHistoryIndex(win, payload) {
   const data = { CodUsuario: codUsuario, DatInicial: from, DatFinal: to, TipoVisualizacao: HISTORY_INDEX_VISUALIZATION };
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('O Histórico não respondeu dentro do tempo')), HISTORY_TIMEOUT_MS);
-    win.ajax(win.getGlobalUrl(HISTORY_ENDPOINT), data, (html) => {
-      clearTimeout(timer);
-      if (typeof html === 'string') resolve(parseAcolhimentoEntries(html));
-      else reject(new Error('Resposta inesperada do Histórico'));
-    });
+    try {
+      win.ajax(win.getGlobalUrl(HISTORY_ENDPOINT), data, (html) => {
+        clearTimeout(timer);
+        if (typeof html === 'string') resolve(parseAcolhimentoEntries(html));
+        else reject(new Error('Resposta inesperada do Histórico'));
+      });
+    } catch (err) {
+      clearTimeout(timer); // ajax/getGlobalUrl lançaram na hora: não deixa o timer de 10 s pendente
+      reject(err);
+    }
   });
 }
 

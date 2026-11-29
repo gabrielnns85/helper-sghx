@@ -4,7 +4,7 @@ import { createRequest, isResponse } from './bridge-protocol.js';
  * Cliente da ponte, usado no mundo isolado. As respostas vêm da página e
  * devem ser tratadas como dados não confiáveis.
  */
-export function createBridgeClient(win, { timeoutMs = 2000 } = {}) {
+export function createBridgeClient(win, { timeoutMs: defaultTimeoutMs = 2000 } = {}) {
   const pending = new Map();
 
   win.addEventListener('message', (ev) => {
@@ -19,8 +19,14 @@ export function createBridgeClient(win, { timeoutMs = 2000 } = {}) {
   });
 
   return {
-    request(type, payload = null) {
+    /**
+     * @param {string} type
+     * @param {unknown} [payload]
+     * @param {{ timeoutMs?: number }} [options] tempo só desta requisição (ex.: leitura lenta do Histórico)
+     */
+    request(type, payload = null, { timeoutMs: requestTimeoutMs } = {}) {
       const req = createRequest(type, payload);
+      const timeoutMs = Number.isFinite(requestTimeoutMs) && requestTimeoutMs > 0 ? requestTimeoutMs : defaultTimeoutMs;
       return new Promise((resolve, reject) => {
         const timer = setTimeout(() => {
           pending.delete(req.id);

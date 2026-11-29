@@ -3,13 +3,16 @@
 // atendimento); falha ou falta de acolhimento deixam a entrada null e tentam de novo depois de um tempo,
 // no máximo HISTORY_MAX_ATTEMPTS vezes. Nada de console: esgotadas as tentativas com ERRO, `failedFor`
 // avisa o painel (diferente de "sem acolhimento", que é só entrada vazia). Esse aviso não vai para a sessão.
-import { pickEntry } from '../../core/history.js';
+import { HISTORY_TIMEOUT_MS, pickEntry } from '../../core/history.js';
 
 export const HISTORY_RETRY_MS = 5000;
 export const HISTORY_MAX_ATTEMPTS = 2;
+/** O cliente da ponte espera 1 s por padrão; o Histórico pode levar até o tempo do handler, com folga. */
+const BRIDGE_MARGIN_MS = 2000;
+const REQUEST_OPTIONS = Object.freeze({ timeoutMs: HISTORY_TIMEOUT_MS + BRIDGE_MARGIN_MS });
 
 /**
- * @param {{ bridge?: { request(type: string, payload?: unknown): Promise<unknown> }, onChange: () => void }} opts
+ * @param {{ bridge?: { request(type: string, payload?: unknown, options?: { timeoutMs?: number }): Promise<unknown> }, onChange: () => void }} opts
  */
 export function createEntryLoader({ bridge, onChange }) {
   let state = null;
@@ -22,7 +25,7 @@ export function createEntryLoader({ bridge, onChange }) {
     let entry = null;
     let failed = false;
     try {
-      entry = pickEntry(await bridge.request('fetchHistoryIndex', { codUsuario: userCode }), attendanceNumber);
+      entry = pickEntry(await bridge.request('fetchHistoryIndex', { codUsuario: userCode }, REQUEST_OPTIONS), attendanceNumber);
     } catch {
       failed = true; // sem entrada; a próxima tentativa vem depois do intervalo
     }
