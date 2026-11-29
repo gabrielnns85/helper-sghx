@@ -49,6 +49,8 @@ npm run chrome -- --port=9340           # escolhe a porta de depuração
   logada: feche o navegador quando terminar.
 - **Depois de mudar o código:** com o navegador fechado, `npm run chrome` builda e abre de novo. Com ele aberto, o
   comando rebuilda mas a extensão **não recarrega**: use **recarregar** em `chrome://extensions`.
+  No Windows o script não detecta o perfil já aberto: nesse caso a porta impressa pode estar errada; feche o navegador
+  antes de rodar de novo.
 
 Carregar manualmente (Chrome ou Edge 111+, quando não der para usar o Chrome for Testing): `npm run build`, abra
 `chrome://extensions` ou `edge://extensions`, ative o **Modo do desenvolvedor**, clique em **Carregar sem compactação**
