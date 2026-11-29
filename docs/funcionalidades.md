@@ -68,6 +68,11 @@ a cada 1 s, sem esperar outros 30 s. O painel mostra a fila, "atualizado há X s
 Atualizar ausente, erro no ciclo ou mais de 2× o intervalo sem atualizar viram alerta de erro visível. O timer
 para ao sair da fila.
 
+### Exemplo: dados do paciente (#16, `src/features/patient-data`)
+
+Ao abrir a consulta, lê os dados do paciente da tela e guarda o objeto `paciente` só na sessão; o painel mostra o
+resumo. Leitura somente, sem opções nem liga/desliga. Detalhes, fontes e regras em [patient-data.md](patient-data.md).
+
 ## 4. Segurança do paciente
 
 - **Nunca salvar no prontuário sem confirmação do médico.** Nenhuma configuração pode dispensar isso: o botão
