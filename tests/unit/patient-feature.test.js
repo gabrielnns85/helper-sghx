@@ -42,6 +42,7 @@ function fakeSession() {
     start: vi.fn().mockResolvedValue({ id: 'a1' }),
     claim: vi.fn().mockResolvedValue({ id: 'a1' }),
     clear: vi.fn().mockResolvedValue(null),
+    current: vi.fn().mockResolvedValue({ id: 'a1' }),
     set: vi.fn().mockResolvedValue(undefined),
     get: vi.fn().mockResolvedValue(null),
   };
@@ -89,6 +90,7 @@ describe('patient-data: leitura ao abrir o atendimento', () => {
     expect(t.session.set).toHaveBeenCalledWith(
       'paciente',
       expect.objectContaining({ userCode: 782657, attendanceNumber: 1001, name: 'PACIENTE SINTETICO', motherName: MAE }),
+      { expectId: 'a1' },
     );
   });
 
@@ -184,15 +186,26 @@ describe('patient-data: CID e mudanças durante o atendimento', () => {
     expect(t.session.set).toHaveBeenCalledTimes(1);
   });
 
-  it('troca de paciente sem fechar o modal: abre outro atendimento (start) antes de gravar', async () => {
-    const t = await setup();
-    patchPainel({ CodUsuario: 782658, NomUsuario: 'OUTRO PACIENTE SINTETICO' });
-    patchContainer({ NumAtendimento: 1002, Atendimento: { NumAtendimento: 1002, CodUsuario: 782658 } });
+  it('troca de paciente sem fechar o modal: apaga o antigo, abre outro atendimento (start) e só então grava', async () => {
+    const session = fakeSession();
+    session.start.mockResolvedValue({ id: 'a2' });
+    const t = await setup({ session });
+    patchPainel({ CodUsuario: 900002, NomUsuario: 'OUTRO PACIENTE SINTETICO' });
+    patchContainer({ NumAtendimento: 1002, Atendimento: { NumAtendimento: 1002, CodUsuario: 900002 } });
     await t.tick();
     expect(t.session.start).toHaveBeenCalledTimes(1);
-    expect(t.session.set).toHaveBeenCalledTimes(2);
-    expect(t.session.start.mock.invocationCallOrder[0]).toBeLessThan(t.session.set.mock.invocationCallOrder[1]);
-    expect(lastSaved(t.session)).toMatchObject({ userCode: 782658, attendanceNumber: 1002, name: 'OUTRO PACIENTE SINTETICO' });
+    const calls = t.session.set.mock.calls;
+    expect(calls).toHaveLength(3);
+    expect(calls[1]).toEqual(['paciente', null, { expectId: 'a1' }]); // some o paciente antigo ANTES do start
+    expect(calls[2][2]).toEqual({ expectId: 'a2' }); // o novo vai no atendimento que o start abriu
+    const [dropOrder, startOrder, writeOrder] = [
+      t.session.set.mock.invocationCallOrder[1],
+      t.session.start.mock.invocationCallOrder[0],
+      t.session.set.mock.invocationCallOrder[2],
+    ];
+    expect(dropOrder).toBeLessThan(startOrder);
+    expect(startOrder).toBeLessThan(writeOrder);
+    expect(lastSaved(t.session)).toMatchObject({ userCode: 900002, attendanceNumber: 1002, name: 'OUTRO PACIENTE SINTETICO' });
   });
 
   it('novo atendimento do mesmo paciente (NumAtendimento muda) também chama start', async () => {
@@ -211,6 +224,166 @@ describe('patient-data: CID e mudanças durante o atendimento', () => {
   });
 });
 
+describe('patient-data: paciente certo na sessão (identidade)', () => {
+  /** Sessão em memória: start abre um atendimento novo e vazio, set(chave, null) esvazia a chave. */
+  function memorySession({ failStart = false } = {}) {
+    let data = new Map();
+    let n = 1;
+    return {
+      get data() { return data; },
+      current: vi.fn(async () => ({ id: `a${n}` })),
+      start: vi.fn(async () => {
+        if (failStart) throw new Error('Sessão do atendimento indisponível');
+        data = new Map();
+        n += 1;
+        return { id: `a${n}` };
+      }),
+      claim: vi.fn(async () => ({ id: `a${n}` })),
+      clear: vi.fn(async () => { data = new Map(); return null; }),
+      set: vi.fn(async (key, value) => { data.set(key, value); }),
+      get: vi.fn(async (key) => data.get(key) ?? null),
+    };
+  }
+
+  const stored = (session) => session.data.get('paciente') ?? null;
+  const OUTRO = { CodUsuario: 900002, NomUsuario: 'OUTRO PACIENTE SINTETICO' };
+  const trocaAtendimento = { NumAtendimento: 1002, Atendimento: { NumAtendimento: 1002, CodUsuario: 900002 } };
+
+  it('pergunta qual é o atendimento (current) uma vez e grava com o expectId dele', async () => {
+    const t = await setup();
+    await t.tick(POLL_MS * 3);
+    expect(t.session.current).toHaveBeenCalledTimes(1);
+    for (const call of t.session.set.mock.calls) expect(call[2]).toEqual({ expectId: 'a1' });
+  });
+
+  it('sem atendimento aberto (current null): não grava e o painel mostra a falha', async () => {
+    const session = fakeSession();
+    session.current.mockResolvedValue(null);
+    const t = await setup({ session });
+    expect(session.set).not.toHaveBeenCalled();
+    t.render();
+    expect(t.el.textContent).toMatch(/não foi possível guardar/i);
+  });
+
+  it.each([
+    ['CodUsuario', { painel: { CodUsuario: null }, container: { Atendimento: { CodUsuario: null } } }],
+    ['NumAtendimento', { container: { NumAtendimento: null, Atendimento: { NumAtendimento: null } } }],
+  ])('sem %s a identidade não vale: não grava (nunca a chave "null:null") e fica aguardando', async (_campo, fixture) => {
+    const t = await setup({ fixture });
+    await t.tick(POLL_MS * 3);
+    expect(t.session.set).not.toHaveBeenCalled();
+    t.render();
+    expect(t.el.querySelector('[data-role=message]')).not.toBeNull();
+  });
+
+  it('identidade que aparece depois (atendimento carregando) passa a gravar', async () => {
+    const t = await setup({ fixture: { container: { NumAtendimento: null, Atendimento: { NumAtendimento: null } } } });
+    patchContainer({ NumAtendimento: 1001, Atendimento: { NumAtendimento: 1001 } });
+    await t.tick();
+    expect(t.session.set).toHaveBeenCalledTimes(1);
+    expect(lastSaved(t.session)).toMatchObject({ attendanceNumber: 1001 });
+  });
+
+  it('leitura que vira bloqueante depois de um paciente válido: o paciente some da sessão', async () => {
+    const session = memorySession();
+    const t = await setup({ session });
+    expect(stored(session)).toMatchObject({ name: 'PACIENTE SINTETICO' });
+    patchPainel({ NomUsuario: 'Paciente' });
+    await t.tick();
+    expect(stored(session)).toBeNull();
+    expect(session.set).toHaveBeenLastCalledWith('paciente', null, { expectId: 'a1' });
+    expect(session.clear).not.toHaveBeenCalled(); // só a chave: o atendimento fica
+  });
+
+  it('bloqueado e depois o MESMO paciente de volta: regrava sem abrir outro atendimento', async () => {
+    const session = memorySession();
+    const t = await setup({ session });
+    patchPainel({ NomUsuario: 'Paciente' });
+    await t.tick();
+    patchPainel({ NomUsuario: 'PACIENTE SINTETICO' });
+    await t.tick();
+    expect(stored(session)).toMatchObject({ name: 'PACIENTE SINTETICO' });
+    expect(session.start).not.toHaveBeenCalled();
+  });
+
+  it('bloqueado e depois OUTRO paciente: abre outro atendimento (o antigo não vira dono do novo)', async () => {
+    const session = memorySession();
+    const t = await setup({ session });
+    patchPainel({ NomUsuario: 'Paciente' });
+    await t.tick();
+    patchPainel(OUTRO);
+    patchContainer(trocaAtendimento);
+    await t.tick();
+    expect(session.start).toHaveBeenCalledTimes(1);
+    expect(stored(session)).toMatchObject({ userCode: 900002, name: 'OUTRO PACIENTE SINTETICO' });
+  });
+
+  it('troca de paciente com start falhando: a sessão fica SEM paciente e o painel avisa', async () => {
+    const session = memorySession({ failStart: true });
+    const t = await setup({ session });
+    patchPainel(OUTRO);
+    patchContainer(trocaAtendimento);
+    await t.tick();
+    expect(stored(session)).toBeNull();
+    t.render();
+    expect(t.el.textContent).toMatch(/não foi possível guardar/i);
+    await t.tick(POLL_MS * 3);
+    expect(stored(session)).toBeNull(); // nunca regrava o novo no atendimento do antigo
+  });
+
+  it('start funcionou e o set falhou: não repete o start a cada ciclo', async () => {
+    const session = fakeSession();
+    session.start.mockResolvedValue({ id: 'a2' });
+    const t = await setup({ session });
+    // Ordem na troca: apagar o antigo (ok) → start (ok) → gravar o novo (falha uma vez) → tenta de novo (ok).
+    session.set.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('indisponível')).mockResolvedValue(undefined);
+    patchPainel(OUTRO);
+    patchContainer(trocaAtendimento);
+    await t.tick(POLL_MS * 4);
+    expect(session.start).toHaveBeenCalledTimes(1);
+    expect(lastSaved(session)).toMatchObject({ userCode: 900002 });
+  });
+
+  it('o apagar do paciente antigo vai com o expectId do atendimento antigo', async () => {
+    const session = fakeSession();
+    session.start.mockResolvedValue({ id: 'a2' });
+    const t = await setup({ session });
+    patchPainel(OUTRO);
+    patchContainer(trocaAtendimento);
+    await t.tick();
+    expect(session.set).toHaveBeenCalledWith('paciente', null, { expectId: 'a1' });
+  });
+
+  it('sair da consulta e voltar abre de novo o atendimento certo (current outra vez)', async () => {
+    const t = await setup();
+    t.screen.go('fila');
+    await t.tick(POLL_MS);
+    t.screen.go('fila', 'consulta');
+    await t.tick(POLL_MS);
+    expect(t.session.current).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('patient-data: stop() e start() com leitura em andamento', () => {
+  it('a leitura antiga que termina depois não libera a exclusão da nova (sem leituras em paralelo)', async () => {
+    const pendentes = [];
+    const session = fakeSession();
+    session.set.mockImplementation(() => new Promise((resolve) => pendentes.push(resolve)));
+    const t = await setup({ session });
+    expect(session.set).toHaveBeenCalledTimes(1); // leitura #1 esperando a gravação
+    t.screen.go('fila'); // stop
+    t.screen.go('fila', 'consulta'); // start: leitura #2
+    await t.tick(0);
+    expect(session.set).toHaveBeenCalledTimes(2);
+    pendentes[0](); // a leitura #1 (antiga) termina agora
+    await t.tick(0);
+    await t.tick(POLL_MS * 2); // o intervalo tenta ler de novo, mas a #2 ainda está em andamento
+    expect(session.set).toHaveBeenCalledTimes(2);
+    pendentes[1]();
+    await t.tick(0);
+  });
+});
+
 describe('patient-data: dados inválidos e falhas', () => {
   it('nome inválido (rótulo do sistema): não grava e o painel avisa que não conseguiu ler', async () => {
     const t = await setup({ fixture: { painel: { NomUsuario: 'Paciente' } } });
@@ -225,6 +398,16 @@ describe('patient-data: dados inválidos e falhas', () => {
     patchPainel({ NomUsuario: 'PACIENTE SINTETICO' });
     await t.tick();
     expect(t.session.set).toHaveBeenCalledTimes(1);
+  });
+
+  it('falha ao gravar: o painel diz o efeito e o que fazer', async () => {
+    const session = fakeSession();
+    session.set.mockRejectedValue(new Error('indisponível'));
+    const t = await setup({ session });
+    t.render();
+    expect(t.el.textContent).toContain(
+      'Não foi possível guardar os dados do paciente. Os outros sites não vão recebê-los; feche e reabra a consulta.',
+    );
   });
 
   it('falha ao gravar na sessão não quebra e tenta de novo no próximo ciclo', async () => {
@@ -301,6 +484,7 @@ describe('patient-data: apagar ao voltar à fila (ciclo de vida da sessão)', ()
       store,
       start: vi.fn(async () => { store.clear(); return { id: 'a1' }; }),
       claim: vi.fn(async () => ({ id: 'a1' })),
+      current: vi.fn(async () => ({ id: 'a1' })),
       clear: vi.fn(async () => { store.clear(); return null; }),
       set: vi.fn(async (key, value) => { store.set(key, value); }),
       get: vi.fn(async (key) => store.get(key) ?? null),

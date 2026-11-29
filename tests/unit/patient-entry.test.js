@@ -36,6 +36,7 @@ function fakeScreen(...stack) {
 }
 
 const fakeSession = () => ({
+  current: vi.fn().mockResolvedValue({ id: 'a1' }),
   start: vi.fn().mockResolvedValue({ id: 'a1' }),
   claim: vi.fn().mockResolvedValue({ id: 'a1' }),
   clear: vi.fn().mockResolvedValue(null),
