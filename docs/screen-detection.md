@@ -11,6 +11,7 @@ ativa do SGHx pelo DOM e avisa quando ela muda. Roda no **mundo isolado**
 | `login` | `#inputUsuario` (tela de login) ou um dos modais da página de login: `#modalLogin` (contexto), `#modalProvedorCertificado` (certificado em nuvem), `#modalListaCertificado`, `#modalAutentDoisFatores`, `#trocarSenhaUsuario`, `#esqueciMinhaSenha`, `#termoUsoSistema` — §1 |
 | `fila` | `#Fila_CodAgrupamento`, sem modal de tela aberto — §2 |
 | `consulta` | `#Consulta_Modal` no topo (consulta normal **e** complementar) — §3 |
+| `leito-observacao` | `#LeitoObservacao_Modal` no topo (Sala de Observação; mesmas Ferramentas do SOAP, não abre a sessão do atendimento) — §18 |
 | `prescricao` | `#PrescricaoMedicamento_Modal` no topo; os submodais `#PosologiaMedicamentoModal`, `#PosologiaModal` e `#JustificativaFarmaciaExternaModal` também contam como prescrição — §4.6 |
 | `solicitacao-procedimento` | `#SolicitacaoProcedimentos_Modal` no topo — §4.3 |
 | `atestado` | `#ModalQuestionario` no topo **com título "Atestado Médico"** — §4.8 |
