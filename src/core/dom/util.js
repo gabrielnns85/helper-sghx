@@ -71,5 +71,18 @@ export function readText(el) {
     .join('\n');
 }
 
+/**
+ * Elemento obrigatório dentro de `scope`; sem ele, erro que diz o que faltou (para a mensagem ao médico).
+ * @param {ParentNode} scope
+ * @param {string} selector
+ * @param {string} what nome do campo/botão para a mensagem
+ * @returns {Element}
+ */
+export function requireElement(scope, selector, what) {
+  const el = scope?.querySelector(selector);
+  if (!el) throw new ElementNotFoundError(`${what} (${selector})`);
+  return el;
+}
+
 /** .lightbox (modais de tela e pop-ups do SGHx) visíveis, na ordem do DOM. */
 export const visibleLightboxes = (root = document) => [...root.querySelectorAll('.lightbox')].filter(isVisible);

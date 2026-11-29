@@ -284,6 +284,7 @@ export function installFakeSghx(opts = {}) {
     ['tr[data-bind*="selecionaProcedimento"]', (t) => { selectedRow = t; }],
     ['a[data-bind*="inserirObservacao"]', () => handlers.observacao()],
     ['#ObservacaoProcedimentoToolbar_Salvar', () => handlers.salvarObservacao()],
+    ['#ObservacaoProcedimentoToolbar_Sair', () => byId('ObservacaoProcedimentoModal')?.remove()],
     ['#PrescricaoMedicamentoGridToolbar_Inserir', () => handlers.inserirBasica()],
     ['#PrescricaoMedicamentoExternoGridToolbar_Inserir', () => handlers.inserirExterno()],
     ['a.restricao', (t) => handlers.posologiaBasica(t)],

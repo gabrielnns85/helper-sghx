@@ -7,7 +7,9 @@ import {
   isVisible,
   normalizeText,
   openDialogElements,
+  requireElement,
   sameText,
+  SghxDialogError,
   setFieldValue,
   waitFor,
   waitUnlessDialog,
@@ -26,6 +28,7 @@ const OBSERVATION_LINK = 'a[data-bind*="inserirObservacao"]';
 const OBSERVATION_MODAL = '#ObservacaoProcedimentoModal';
 const OBSERVATION_TEXT = '#Observacao-Procedimento textarea[data-bind*="DscObservacaoProcedimento"]';
 const OBSERVATION_SAVE = '#ObservacaoProcedimentoToolbar_Salvar'; // só leva o texto para a linha
+const OBSERVATION_EXIT = '#ObservacaoProcedimentoToolbar_Sair';
 const CLINICAL_NOTES = '#idTextAreaDadosClinicos';
 const CID_CODE = 'input[data-bind="value: CodCid, enable: Enable"]';
 const CID_DESCRIPTION = 'input[data-bind="value: DscCid"]';
@@ -35,6 +38,9 @@ export const CLINICAL_NOTES_MIN = 20;
 /** A busca da pesquisa de procedimento vai ao servidor. */
 const SEARCH_TIMEOUT = 20_000;
 const CID_FORMAT = /^[A-Z][0-9A-Z]{2,3}$/;
+/** Aviso do SGHx para CID inválido ("Código CID inválido."): só esse é fechado pela extensão. */
+const CID_REJECTED = /\bcid\b.*inv[aá]lido/i;
+const TEXT_SEPARATOR = '; ';
 
 function solicitacao(root) {
   const modal = [...root.querySelectorAll(SOLICITACAO)].find(isVisible);
@@ -54,10 +60,8 @@ const matchesProcedure = (procedure) => (r) =>
  * em Pesquisar. Devolve a linha do procedimento, ou null se a busca não a trouxe dentro do tempo.
  */
 async function searchProcedure(procedure, root, timeout) {
-  const name = root.querySelector(SEARCH_NAME);
-  if (!name) throw new DomHelperError('Campo "Nome do Procedimento" da pesquisa não encontrado');
-  await setFieldValue(name, procedure.description.replace(/\.$/, ''), { root });
-  root.querySelector(SEARCH_RUN)?.click();
+  await setFieldValue(requireElement(root, SEARCH_NAME, 'Campo "Nome do Procedimento" da pesquisa'), procedure.description.replace(/\.$/, ''), { root });
+  requireElement(root, SEARCH_RUN, 'Botão Pesquisar da pesquisa').click();
   try {
     return await waitFor(() => [...root.querySelectorAll(SEARCH_ROWS)].find(matchesProcedure(procedure)), {
       root,
@@ -83,19 +87,17 @@ export async function addProcedure(procedure, { root = document, timeout } = {})
   const existing = [...modal.querySelectorAll(GRID_ROWS)].find((r) => sameDescription(rowDescription(r), procedure.description) && canEdit(r));
   if (existing) return existing;
 
-  const search = modal.querySelector(SEARCH_BUTTON);
-  if (!search) throw new DomHelperError('Botão "Pesquisar Procedimentos" não encontrado');
-  await clickAndWait(search, SEARCH_MODAL, { root, timeout });
+  await clickAndWait(requireElement(modal, SEARCH_BUTTON, 'Botão "Pesquisar Procedimentos"'), SEARCH_MODAL, { root, timeout });
   const found = await searchProcedure(procedure, root, timeout);
   if (!found) {
     root.querySelector(SEARCH_EXIT)?.click();
     throw new DomHelperError(`Procedimento ${procedure.sigtap} (${procedure.description}) não encontrado na pesquisa do SGHx`);
   }
 
-  await setFieldValue(found.querySelector('input[type=checkbox]'), true, { root });
+  await setFieldValue(requireElement(found, 'input[type=checkbox]', 'Seleção do procedimento'), true, { root });
   const count = modal.querySelectorAll(GRID_ROWS).length;
   const before = openDialogElements({ root });
-  root.querySelector(SEARCH_SELECT)?.click();
+  requireElement(root, SEARCH_SELECT, 'Botão Selecionar da pesquisa').click();
   return waitUnlessDialog(
     () => {
       const rows = [...modal.querySelectorAll(GRID_ROWS)];
@@ -105,36 +107,53 @@ export async function addProcedure(procedure, { root = document, timeout } = {})
   );
 }
 
+/** Texto que já está no campo + o novo, sem repetir e sem apagar nada do que já existe. */
+function appendText(current, text) {
+  const existing = current.trim();
+  if (!existing) return text;
+  if (normalizeText(existing).includes(normalizeText(text))) return null;
+  return `${existing}${TEXT_SEPARATOR}${text}`;
+}
+
 /**
- * Escreve a observação da linha (onde vai a medicação, ex.: "APLICAR 1 AMPOLA IM AGORA - DICLOFENACO…").
+ * Escreve a medicação na observação da linha (onde a enfermagem lê, ex.: "DICLOFENACO… - APLICAR 1 AMPOLA IM
+ * AGORA"). Linha reaproveitada com outra observação: acrescenta, nunca apaga. Acima de 1024 caracteres (limite
+ * do campo) é erro: cortar poderia sumir com o nome do medicamento.
  * @param {Element} row linha do procedimento
- * @param {string} text cortado em 1024 caracteres (limite do campo)
+ * @param {string} text
  */
 export async function setProcedureObservation(row, text, { root = document, timeout } = {}) {
-  const link = row.querySelector(OBSERVATION_LINK);
-  if (!link) throw new DomHelperError('Link da observação não encontrado na linha do procedimento');
+  if (text.length > OBSERVATION_MAX) throw new DomHelperError(`Observação do procedimento passa de ${OBSERVATION_MAX} caracteres`);
+  const link = requireElement(row, OBSERVATION_LINK, 'Link da observação do procedimento');
   row.click(); // seleciona a linha: a observação abre para o procedimento selecionado
   const box = await clickAndWait(link, OBSERVATION_MODAL, { root, timeout });
-  const field = box.querySelector(OBSERVATION_TEXT);
-  if (!field) throw new DomHelperError('Campo da observação do procedimento não encontrado');
-  await setFieldValue(field, text.slice(0, OBSERVATION_MAX), { root });
+  const field = requireElement(box, OBSERVATION_TEXT, 'Campo da observação do procedimento');
+  const next = appendText(field.value, text);
   const before = openDialogElements({ root });
-  box.querySelector(OBSERVATION_SAVE)?.click();
+  if (next === null || next.length > OBSERVATION_MAX) {
+    requireElement(box, OBSERVATION_EXIT, 'Sair da observação').click();
+    await waitUnlessDialog(() => !isVisible(box), { before, root, timeout, description: 'a observação fechar' });
+    if (next === null) return;
+    throw new DomHelperError(`A observação do procedimento já tem texto e passaria de ${OBSERVATION_MAX} caracteres: confira a linha`);
+  }
+  await setFieldValue(field, next, { root });
+  requireElement(box, OBSERVATION_SAVE, 'Salvar da observação').click();
   await waitUnlessDialog(() => !isVisible(box), { before, root, timeout, description: 'a observação fechar' });
 }
 
 /**
- * Preenche "Observações / Dados Clínicos" se estiver vazio (nunca apaga o que o médico escreveu).
- * @returns {Promise<boolean>} true se preencheu
+ * "Observações / Dados Clínicos": escreve o texto, acrescentando depois do que o médico já escreveu (nunca
+ * apaga) e sem repetir.
+ * @returns {Promise<boolean>} true se escreveu
  */
 export async function fillClinicalNotes(text, { root = document } = {}) {
   if (text.trim().length < CLINICAL_NOTES_MIN) {
     throw new DomHelperError(`Dados clínicos precisam de pelo menos ${CLINICAL_NOTES_MIN} caracteres`);
   }
-  const field = solicitacao(root).querySelector(CLINICAL_NOTES);
-  if (!field) throw new DomHelperError('Campo "Observações / Dados Clínicos" não encontrado');
-  if (field.value.trim()) return false;
-  await setFieldValue(field, text, { root });
+  const field = requireElement(solicitacao(root), CLINICAL_NOTES, 'Campo "Observações / Dados Clínicos"');
+  const next = appendText(field.value, text);
+  if (next === null) return false;
+  await setFieldValue(field, next, { root });
   return true;
 }
 
@@ -146,7 +165,8 @@ const normalizeCid = (code) => {
 
 /**
  * CID-10 da solicitação: mantém o que o SGHx trouxe do diagnóstico; senão escreve o da sessão e espera o
- * SGHx confirmar a descrição. CID recusado: fecha o aviso e lança erro.
+ * SGHx confirmar a descrição. "Código CID inválido": fecha esse aviso e lança erro. Qualquer outro aviso
+ * fica aberto (o médico lê) e é repassado.
  *
  * @param {string | null} code CID da sessão (ex.: "R529" ou "R52.9")
  * @returns {Promise<'kept' | 'filled' | 'missing'>}
@@ -165,9 +185,9 @@ export async function fillCid(code, { root = document, timeout } = {}) {
   try {
     await waitUnlessDialog(() => description.value.trim(), { before, root, timeout, description: 'o SGHx conferir o CID' });
   } catch (err) {
-    const ok = err.dialog?.buttons.find((b) => sameText(b.text, 'OK'));
-    ok?.el.click();
-    throw new DomHelperError(`CID "${cid}" recusado pelo SGHx: ${err.dialog?.message ?? err.message}`);
+    if (!(err instanceof SghxDialogError) || !CID_REJECTED.test(err.dialog.message)) throw err;
+    err.dialog.buttons.find((b) => sameText(b.text, 'OK'))?.el.click();
+    throw new DomHelperError(`CID "${cid}" recusado pelo SGHx: ${err.dialog.message}`);
   }
   return 'filled';
 }

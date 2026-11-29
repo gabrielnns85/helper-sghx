@@ -3,25 +3,28 @@
 // da #21 e exige rever a regra "nunca salvar sem confirmação do médico" (docs/funcionalidades.md §4).
 // Não há configuração nem botão que ligue: só mudando o código. Ainda não validado no SGHx real (o Salvar
 // da solicitação abre a impressão da requisição em seguida).
-import { clickAndWait, isVisible, openDialogElements, waitUnlessDialog } from '../../core/dom/index.js';
+import { DomHelperError, isVisible, openDialogElements, requireElement, waitUnlessDialog } from '../../core/dom/index.js';
 
 export const AUTO_SAVE = false;
 
 const SCREENS = Object.freeze({
-  prescription: { save: '#PrescricaoMedicamentoToolbar_Salvar', modal: '#PrescricaoMedicamento_Modal' },
-  request: { save: '#SolicitacaoProcedimentosToolbar_Salvar', modal: '#SolicitacaoProcedimentos_Modal' },
+  request: { save: '#SolicitacaoProcedimentosToolbar_Salvar', modal: '#SolicitacaoProcedimentos_Modal', label: 'Solicitação de Procedimentos' },
+  prescription: { save: '#PrescricaoMedicamentoToolbar_Salvar', modal: '#PrescricaoMedicamento_Modal', label: 'Prescrição' },
 });
 
-async function saveScreen({ save, modal }, { root, timeout }) {
+async function saveScreen({ save, modal, label }, { root, timeout }) {
   const box = [...root.querySelectorAll(modal)].find(isVisible);
-  if (!box) return;
+  if (!box) throw new DomHelperError(`A ${label} não está aberta para salvar`);
   const before = openDialogElements({ root });
-  await clickAndWait(save, () => true, { root, timeout });
-  await waitUnlessDialog(() => !isVisible(box), { before, root, timeout, description: `${modal} fechar depois de salvar` });
+  requireElement(box, save, `Salvar da ${label}`).click();
+  await waitUnlessDialog(() => !isVisible(box), { before, root, timeout, description: `a ${label} fechar depois de salvar` });
 }
 
-/** Salva a prescrição (que fica por cima) e depois a solicitação de procedimentos. Para no primeiro aviso. */
+/**
+ * Salva a solicitação de procedimentos (que fica por cima: a prescrição abre antes) e depois a prescrição.
+ * Para no primeiro aviso do SGHx.
+ */
 export async function saveFilledScreens({ prescription, root = document, timeout }) {
-  if (prescription) await saveScreen(SCREENS.prescription, { root, timeout });
   await saveScreen(SCREENS.request, { root, timeout });
+  if (prescription) await saveScreen(SCREENS.prescription, { root, timeout });
 }

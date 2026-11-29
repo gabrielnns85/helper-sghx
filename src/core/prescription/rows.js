@@ -7,12 +7,16 @@ import {
   TimeoutError,
   clickAndWait,
   isVisible,
+  normalizeText,
   openDialogElements,
+  requireElement,
   setFieldValue,
   waitUnlessDialog,
 } from '../dom/index.js';
 
 const PRESCRIPTION_MODAL = '#PrescricaoMedicamento_Modal';
+/** Texto exibido pelo dxSelectBox do medicamento (o primeiro input é o hidden com o valor). */
+const MEDICATION_TEXT = '.comboMedicamento input[type=text]';
 /** Intervalo entre cliques no Inserir enquanto o SGHx termina de carregar a prescrição. */
 const INSERT_RETRY_MS = 500;
 
@@ -23,33 +27,38 @@ export function prescriptionModal(root) {
   return modal;
 }
 
-/** Elemento obrigatório dentro de `scope`, com mensagem que diz o que faltou. */
-export function required(scope, selector, what) {
-  const el = scope.querySelector(selector);
-  if (!el) throw new DomHelperError(`${what} não encontrado na tela do SGHx (${selector})`);
-  return el;
+const displayedMedication = (row) => row.querySelector(MEDICATION_TEXT)?.value.trim() ?? '';
+const sameMedication = (a, b) => normalizeText(a) === normalizeText(b);
+
+/** Não duplica: o medicamento já estar na grade (de uma rodada anterior ou do médico) é erro. */
+export function assertNotListed(modal, grid, name) {
+  const tbody = requireElement(modal, grid, 'Grade da prescrição');
+  if ([...tbody.children].some((row) => sameMedication(displayedMedication(row), name))) {
+    throw new DomHelperError(`"${name}" já está na Prescrição: confira a linha que já existe`);
+  }
 }
 
 /**
  * Clica em Inserir e devolve a linha nova da grade. Logo que o modal aparece, o SGHx ainda não ligou o
- * botão (o clique não faz nada): clica de novo a cada INSERT_RETRY_MS até o tempo limite. Com o botão
- * ligado a linha entra na hora (conferido no SGHx), então não há como duplicar. Aviso do SGHx (ex.: linha
- * anterior incompleta) vira SghxDialogError.
+ * botão (o clique não faz nada): clica de novo a cada INSERT_RETRY_MS até o tempo limite, sempre conferindo
+ * antes se a linha já entrou (com o botão ligado ela entra na hora, conferido no SGHx). Aviso do SGHx (ex.:
+ * linha anterior incompleta) vira SghxDialogError.
  */
 export async function insertRow(modal, { insert, grid, root, timeout = DEFAULT_TIMEOUT }) {
-  const tbody = required(modal, grid, 'Grade da prescrição');
-  const button = required(modal, insert, 'Botão Inserir');
+  const tbody = requireElement(modal, grid, 'Grade da prescrição');
+  const button = requireElement(modal, insert, 'Botão Inserir');
   const count = tbody.children.length;
+  const added = () => (tbody.children.length > count ? tbody.lastElementChild : null);
   const before = openDialogElements({ root });
   const deadline = Date.now() + timeout;
   for (;;) {
+    if (added()) return added();
     button.click();
-    const left = deadline - Date.now();
     try {
-      return await waitUnlessDialog(() => (tbody.children.length > count ? tbody.lastElementChild : null), {
+      return await waitUnlessDialog(added, {
         before,
         root,
-        timeout: Math.max(1, Math.min(INSERT_RETRY_MS, left)),
+        timeout: Math.max(1, Math.min(INSERT_RETRY_MS, deadline - Date.now())),
         description: 'linha nova na grade da prescrição',
       });
     } catch (err) {
@@ -58,26 +67,48 @@ export async function insertRow(modal, { insert, grid, root, timeout = DEFAULT_T
   }
 }
 
-/** Escolhe o medicamento no dxSelectBox da linha (pela ponte) e espera `ready(row)` ou um aviso. */
-export async function chooseMedication(row, value, { bridge, root, timeout, ready }) {
-  const combo = required(row, '.comboMedicamento', 'Campo do medicamento');
+/**
+ * Escolhe o medicamento no dxSelectBox da linha (pela ponte), espera `ready(row)` ou um aviso do SGHx e
+ * confere o nome exibido: medicamento diferente do pedido é erro (nunca segue com outro fármaco).
+ */
+export async function chooseMedication(row, value, name, { bridge, root, timeout, ready }) {
+  const combo = requireElement(row, '.comboMedicamento', 'Campo do medicamento');
   const before = openDialogElements({ root });
   await setFieldValue(combo, value, { bridge, root });
-  await waitUnlessDialog(() => ready(row), { before, root, timeout, description: 'o SGHx carregar o medicamento escolhido' });
+  await waitUnlessDialog(() => ready(row) && displayedMedication(row), {
+    before,
+    root,
+    timeout,
+    description: 'o SGHx carregar o medicamento escolhido',
+  });
+  const shown = displayedMedication(row);
+  if (!sameMedication(shown, name)) {
+    throw new DomHelperError(`Medicamento na tela ("${shown}") diferente do pedido ("${name}"): confira a linha da prescrição`);
+  }
+}
+
+/** Quantidade com máscara: grava, relê e confere os dígitos (a máscara pode recusar o valor). */
+export async function setQuantity(row, selector, quantity, { root }) {
+  const field = requireElement(row, selector, 'Qtd.');
+  await setFieldValue(field, String(quantity), { root, verify: false });
+  const digits = field.value.replace(/\D/g, '');
+  if (digits !== String(quantity)) {
+    throw new DomHelperError(`Qtd. não aplicada: esperado ${quantity}, ficou "${field.value}"`);
+  }
 }
 
 /**
  * Abre a posologia da linha, escreve o texto (substitui o "." que o SGHx põe por padrão) e leva para a
- * linha pelo Salvar do submodal, que não grava no servidor. Confere o texto inteiro no atributo `original` da tr.
+ * linha pelo Salvar do submodal, que não grava no servidor. A linha mostra a posologia abreviada ("..."):
+ * confere o texto inteiro no atributo `original` da tr.
  */
 export async function fillPosology(row, { link, modal, text, save, original }, dosage, { root, timeout }) {
-  await clickAndWait(required(row, link, 'Link da posologia'), modal, { root, timeout });
+  await clickAndWait(requireElement(row, link, 'Link da posologia'), modal, { root, timeout });
   const box = [...root.querySelectorAll(modal)].find(isVisible);
-  await setFieldValue(required(box, text, 'Campo da posologia'), dosage, { root });
   const before = openDialogElements({ root });
-  required(box, save, 'Salvar da posologia').click();
+  await setFieldValue(requireElement(box, text, 'Campo da posologia'), dosage, { root });
+  requireElement(box, save, 'Salvar da posologia').click();
   await waitUnlessDialog(() => !isVisible(box), { before, root, timeout, description: 'a posologia fechar' });
-  // A linha mostra a posologia abreviada ("…"): o texto inteiro fica no atributo da tr.
   const written = row.getAttribute(original)?.trim();
   if (written !== dosage) {
     throw new DomHelperError(`A posologia não chegou à linha da prescrição (ficou "${written ?? ''}")`);

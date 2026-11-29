@@ -1,8 +1,8 @@
 // Farmácia Básica com Uso Local (skill sghx, MAPA.md §4.6 e §20): medicação aplicada na unidade, que
 // sai do estoque. O setor de estoque fica o que o SGHx traz (FARMACIA CENTRAL), como na prescrição manual.
-import { DomHelperError, setFieldValue } from '../dom/index.js';
+import { DomHelperError, requireElement, setFieldValue } from '../dom/index.js';
 import { ROUTES } from './routes.js';
-import { chooseMedication, fillPosology, insertRow, prescriptionModal, required } from './rows.js';
+import { assertNotListed, chooseMedication, fillPosology, insertRow, prescriptionModal, setQuantity } from './rows.js';
 
 const BASIC = Object.freeze({
   tab: '#TabPrescricaoMedicamento_0',
@@ -26,7 +26,8 @@ const viasLoaded = (row) => row.querySelector(BASIC.via)?.options.length > 1;
 
 /**
  * Insere o medicamento na Farmácia Básica com Uso Local marcado: medicamento (pelo código), via,
- * quantidade, Uso Local e posologia. Não salva.
+ * quantidade, Uso Local e posologia. Confere o medicamento exibido e não duplica um que já está na grade.
+ * Não salva.
  *
  * @param {{ code: number | null, name: string, route: string, quantity: number, dosage: string }} medication
  * @param {{ bridge: object, root?: Document, timeout?: number }} opts
@@ -41,11 +42,12 @@ export async function addLocalUseItem(medication, { bridge, root = document, tim
 
   const modal = prescriptionModal(root);
   modal.querySelector(BASIC.tab)?.click();
+  assertNotListed(modal, BASIC.grid, medication.name);
   const row = await insertRow(modal, { insert: BASIC.insert, grid: BASIC.grid, root, timeout });
-  await chooseMedication(row, medication.code, { bridge, root, timeout, ready: viasLoaded });
-  await setFieldValue(required(row, BASIC.via, 'Via Adm.'), route.viaCode, { root });
-  await setFieldValue(required(row, BASIC.quantity, 'Qtd.'), String(medication.quantity), { root, verify: false });
-  await setFieldValue(required(row, BASIC.localUse, 'Uso Local'), true, { root });
+  await chooseMedication(row, medication.code, medication.name, { bridge, root, timeout, ready: viasLoaded });
+  await setFieldValue(requireElement(row, BASIC.via, 'Via Adm.'), route.viaCode, { root });
+  await setQuantity(row, BASIC.quantity, medication.quantity, { root });
+  await setFieldValue(requireElement(row, BASIC.localUse, 'Uso Local'), true, { root });
   await fillPosology(row, POSOLOGY, medication.dosage, { root, timeout });
   return { row, controlType: row.getAttribute('data-indtipocontrole') };
 }

@@ -1,7 +1,7 @@
 // Administração de medicamentos (#19, F1 com texto fixo). Pelo painel, o médico escolhe um caso de teste;
 // a extensão abre a Solicitação de Procedimentos pelas Ferramentas do SOAP, seleciona o procedimento pela
 // via, escreve a medicação na observação, os dados clínicos e o CID. Para controlados e antimicrobianos,
-// abre também a Prescrição e insere o medicamento na Farmácia Básica com Uso Local.
+// abre antes a Prescrição e insere o medicamento na Farmácia Básica com Uso Local.
 // Só preenche: o médico confere e salva cada tela (salvar automático oculto e desligado, ver save.js).
 // Funciona na consulta PA e na Sala de Observação (mesmas Ferramentas do SOAP). Ver docs/medication-admin.md.
 import { SCREEN } from '../../core/screen/index.js';
@@ -35,13 +35,14 @@ const STEP = Object.freeze({
 
 const RESULT = Object.freeze({
   request: 'Preenchido. Confira e salve a Solicitação de Procedimentos.',
-  both: 'Preenchido. Confira e salve a Prescrição e depois a Solicitação de Procedimentos.',
+  both: 'Preenchido. Confira e salve a Solicitação de Procedimentos e depois a Prescrição.',
   prescription: 'Preenchido. Confira e salve a Prescrição.',
   saved: 'Preenchido e salvo.',
   missingCid: ' Falta o CID-10: preencha antes de salvar.',
 });
 
 const CASES = Object.freeze([...TEST_MEDICATIONS, HOME_PRESCRIPTION_TEST]);
+const SCREEN_NAME = Object.freeze({ request: 'a Solicitação de Procedimentos', prescription: 'a Prescrição' });
 
 /** Falha de uma etapa: guarda o nome da etapa para a mensagem ao médico. */
 class StepError extends Error {
@@ -52,19 +53,28 @@ class StepError extends Error {
   }
 }
 
-const observationText = (med) => `${med.dosage} - ${med.name}`;
+// Nome primeiro: é o que a enfermagem precisa ler, e nunca fica para trás se o texto for longo.
+const observationText = (med) => `${med.name} - ${med.dosage}`;
 const clinicalNotesText = (med) => `ADMINISTRAÇÃO DE MEDICAÇÃO: ${med.name}`;
 
-/** CID do paciente guardado na sessão pela #16 (ou null: sem atendimento, sem CID ou erro de leitura). */
+/** CID do paciente guardado na sessão pela #16: `{ cid }` (null = sem atendimento ou sem CID) ou `{ error }`. */
 async function sessionCid(session) {
   try {
     const attendance = await session?.current?.();
-    if (!attendance) return null;
+    if (!attendance) return { cid: null };
     const patient = await session.get(SESSION_KEY, { expectId: attendance.id });
-    return patient?.cid?.code ?? null;
-  } catch {
-    return null;
+    return { cid: patient?.cid?.code ?? null };
+  } catch (err) {
+    return { cid: null, error: err?.message ?? String(err) };
   }
+}
+
+/** Resultado de falha: diz o que já ficou preenchido, para o médico não salvar uma tela pela metade. */
+function failureText(stepName, touched) {
+  const base = `Falhou em "${stepName}". Nada foi salvo.`;
+  if (!touched.size) return base;
+  const screens = [...touched].map((k) => SCREEN_NAME[k]).join(' e ');
+  return `${base} Já ficou preenchido em ${screens} (pode haver linha incompleta): não salve sem conferir; complete, exclua ou saia sem salvar.`;
 }
 
 /**
@@ -101,55 +111,70 @@ export function createMedicationAdminFeature({ root = document, timeout, autoSav
     }
   }
 
-  async function prescribeLocalUse(med, rule) {
+  /** Prescrição com Uso Local. Devolve true se a tela divergiu do texto fixo (aviso que bloqueia o salvar automático). */
+  async function prescribeLocalUse(med, rule, touched) {
     addStep(`Prescrição exigida: medicamento ${rule.reason}`, 'info');
     await step(STEP.OPEN_PRESCRIPTION, () => openConduta(CONDUTA.PRESCRICAO, opts()));
+    touched.add('prescription');
     const { controlType } = await step(STEP.LOCAL_USE, () => addLocalUseItem(med, opts()));
     const resolved = resolveControlType(med.controlType, controlType);
-    if (resolved.mismatch) {
-      const text = `Tipo de controle na tela (${resolved.type}) diferente do texto fixo (${med.controlType}): confira a prescrição`;
-      addStep(text, 'warn');
-      ctx.ui.notify({ level: 'info', text: `${TITLE}: ${text}` });
-    }
+    if (!resolved.mismatch) return false;
+    const text = `Tipo de controle na tela (${resolved.type}) diferente do texto fixo (${med.controlType}): confira a prescrição`;
+    addStep(text, 'warn');
+    ctx.ui.notify({ level: 'error', text: `${TITLE}: ${text}` });
+    return true;
   }
 
-  async function administer(med) {
-    const rule = needsPrescription(med.controlType);
+  /** Solicitação de Procedimentos. Devolve true se faltou o CID (aviso que bloqueia o salvar automático). */
+  async function requestProcedure(med, touched) {
     await step(STEP.OPEN_REQUEST, () => openConduta(CONDUTA.PROCEDIMENTOS, opts()));
+    touched.add('request');
     const row = await step(STEP.PROCEDURE, () => addProcedure(procedureFor([med.route]), opts()));
     await step(STEP.OBSERVATION, () => setProcedureObservation(row, observationText(med), opts()));
     await step(STEP.NOTES, () => fillClinicalNotes(clinicalNotesText(med), opts()));
-    const cid = await sessionCid(ctx.session);
-    const cidResult = await step(STEP.CID, () => fillCid(cid, opts()));
-    const missingCid = cidResult === 'missing';
+    const { cid, error } = await sessionCid(ctx.session);
+    if (error) ctx.ui.notify({ level: 'error', text: `${TITLE}: não consegui ler o CID da sessão (${error}).` });
+    const missingCid = (await step(STEP.CID, () => fillCid(cid, opts()))) === 'missing';
     if (missingCid) {
       finishStep('warn');
       ctx.ui.notify({ level: 'error', text: `${TITLE}: falta o CID-10 na Solicitação de Procedimentos. Preencha antes de salvar.` });
     }
-    if (rule.required) await prescribeLocalUse(med, rule);
-    if (autoSave && !missingCid) {
+    return missingCid;
+  }
+
+  /**
+   * Prescrição ANTES do procedimento: avisos do SGHx na prescrição (alergia, pendente de entrega) aparecem
+   * antes de a solicitação estar preenchida, e o médico não salva uma administração sem a prescrição.
+   */
+  async function administer(med, touched) {
+    const rule = needsPrescription(med.controlType);
+    const mismatch = rule.required ? await prescribeLocalUse(med, rule, touched) : false;
+    const missingCid = await requestProcedure(med, touched);
+    if (autoSave && !missingCid && !mismatch) {
       await step(STEP.SAVE, () => saveFilledScreens({ prescription: rule.required, root, timeout }));
       return RESULT.saved;
     }
     return (rule.required ? RESULT.both : RESULT.request) + (missingCid ? RESULT.missingCid : '');
   }
 
-  async function prescribeHome(med) {
+  async function prescribeHome(med, touched) {
     await step(STEP.OPEN_PRESCRIPTION, () => openConduta(CONDUTA.PRESCRICAO, opts()));
+    touched.add('prescription');
     await step(STEP.EXTERNAL, () => addExternalItem(med, opts()));
     return RESULT.prescription;
   }
 
   async function execute(id) {
     const chosen = CASES.find((c) => c.id === id);
+    const touched = new Set();
     setView({ steps: Object.freeze([]), result: `${chosen.label}: preenchendo…` });
     try {
-      const result = chosen === HOME_PRESCRIPTION_TEST ? await prescribeHome(chosen.medication) : await administer(chosen.medication);
-      setView({ result });
+      const fill = chosen === HOME_PRESCRIPTION_TEST ? prescribeHome : administer;
+      setView({ result: await fill(chosen.medication, touched) });
     } catch (err) {
-      const stepName = err instanceof StepError ? err.step : 'preencher';
+      const stepName = err instanceof StepError ? err.step : 'conferir a medicação';
       ctx.ui.notify({ level: 'error', text: `${TITLE}: falhou em "${stepName}". ${err.message}` });
-      setView({ result: `Falhou em "${stepName}". Nada foi salvo; confira a tela.` });
+      setView({ result: failureText(stepName, touched) });
     }
   }
 
