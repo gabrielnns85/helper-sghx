@@ -9,6 +9,7 @@ const LABEL = Object.freeze({
   heartRate: 'freq. card./pulso (bpm)',
   respiratoryRate: 'freq. resp. (mrm)',
   oxygenSaturation: 'saturacao (%o2)',
+  glucose: 'glicemia capilar (mg/dl)',
   weightKg: 'peso (kg)',
   heightM: 'altura (m)',
 });
@@ -19,6 +20,7 @@ const RANGE = Object.freeze({
   heartRate: [1, 300],
   respiratoryRate: [1, 100],
   oxygenSaturation: [1, 100],
+  glucose: [10, 1500], // glicemia capilar, mg/dL
   weightKg: [0.2, 500],
   heightM: [0.2, 3],
   systolic: [20, 350],
@@ -66,7 +68,7 @@ function readBloodPressure(root) {
  * @returns {Readonly<{
  *   bloodPressure: { systolic: number, diastolic: number } | null, temperature: number | null,
  *   heartRate: number | null, respiratoryRate: number | null, oxygenSaturation: number | null,
- *   weightKg: number | null, heightM: number | null }>}
+ *   glucose: number | null, weightKg: number | null, heightM: number | null }>}
  */
 export function readVitals(root) {
   return Object.freeze({
@@ -75,6 +77,7 @@ export function readVitals(root) {
     heartRate: readNumber(root, 'heartRate'),
     respiratoryRate: readNumber(root, 'respiratoryRate'),
     oxygenSaturation: readNumber(root, 'oxygenSaturation'),
+    glucose: readNumber(root, 'glucose'),
     weightKg: readNumber(root, 'weightKg'),
     heightM: readNumber(root, 'heightM'),
   });
