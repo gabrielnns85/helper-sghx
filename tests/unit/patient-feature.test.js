@@ -154,6 +154,15 @@ describe('patient-data: sinais vitais e peso', () => {
     expect(lastSaved(t.session).vitals.weightKg).toBe(23.4);
   });
 
+  it('guarda o peso com a precisão da tela e o painel mostra 1 casa', async () => {
+    const t = await setup();
+    setVital('Peso (Kg)', '3,455');
+    await t.tick();
+    expect(lastSaved(t.session).vitals.weightKg).toBe(3.455);
+    t.render();
+    expect(t.el.querySelector('[data-role=weight]').textContent).toBe('3,5 kg');
+  });
+
   it('mostra o peso no resumo do painel, mas não os demais sinais', async () => {
     const t = await setup();
     t.render();

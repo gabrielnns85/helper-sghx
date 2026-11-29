@@ -87,6 +87,14 @@ describe('buildSummary', () => {
     expect(peso(12.34)).toBe('12,3 kg');
   });
 
+  it('o peso guardado com 3 casas aparece arredondado a 1 casa só na exibição', () => {
+    const peso = (weightKg) => rowsByKey({ ...PATIENT, vitals: { ...PATIENT.vitals, weightKg } }).weight.value;
+    expect(peso(3.455)).toBe('3,5 kg');
+    expect(peso(0.85)).toBe('0,9 kg');
+    expect(peso(22.0)).toBe('22 kg');
+    expect(PATIENT.vitals.weightKg).toBe(22); // o dado da sessão não é tocado
+  });
+
   it('não mostra os demais sinais vitais', () => {
     const text = JSON.stringify(buildSummary(PATIENT));
     for (const hidden of ['120', '36,5', '36.5', '88', '97', '1,1 m']) expect(text).not.toContain(hidden);
