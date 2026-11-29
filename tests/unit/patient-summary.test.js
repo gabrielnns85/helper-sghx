@@ -79,6 +79,14 @@ describe('buildSummary', () => {
     expect(rowsByKey({ ...PATIENT, vitals: undefined }).weight.value).toBe('—');
   });
 
+  it('mostra o peso com no máximo 1 casa, com vírgula', () => {
+    const peso = (weightKg) => rowsByKey({ ...PATIENT, vitals: { ...PATIENT.vitals, weightKg } }).weight.value;
+    expect(peso(7.6)).toBe('7,6 kg');
+    expect(peso(22)).toBe('22 kg');
+    expect(peso(7.55)).toBe('7,6 kg');
+    expect(peso(12.34)).toBe('12,3 kg');
+  });
+
   it('não mostra os demais sinais vitais', () => {
     const text = JSON.stringify(buildSummary(PATIENT));
     for (const hidden of ['120', '36,5', '36.5', '88', '97', '1,1 m']) expect(text).not.toContain(hidden);

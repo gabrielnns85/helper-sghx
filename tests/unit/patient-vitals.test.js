@@ -56,7 +56,11 @@ describe('readVitals: conversões', () => {
   it.each([
     ['22,000', 22],
     ['7,5', 7.5],
-    ['70,250', 70.25],
+    ['70,250', 70.3],
+    ['7,55', 7.6],
+    ['12,34', 12.3],
+    ['1,005', 1],
+    ['1,05', 1.1],
     ['22.5', 22.5],
     [' 22,000 ', 22],
   ])('peso "%s" vira %s kg', (raw, expected) => {
@@ -73,6 +77,40 @@ describe('readVitals: conversões', () => {
     loadPatientFixture();
     setVital('P.A. (mmHg)', raw);
     expect(read().bloodPressure).toEqual(expected);
+  });
+
+  it.each([
+    ['37,8', 37.8],
+    ['36,45', 36.5],
+    ['36,44', 36.4],
+    ['36,449', 36.4],
+    ['36,5', 36.5],
+    ['36,000', 36],
+    ['37.25', 37.3],
+  ])('temperatura "%s" vira %s °C (1 casa, meio para cima)', (raw, expected) => {
+    loadPatientFixture();
+    setVital('Temp. (ºC)', raw);
+    expect(read().temperature).toBe(expected);
+  });
+
+  it('peso e temperatura arredondam antes da faixa; fora da faixa vira null', () => {
+    loadPatientFixture();
+    setVital('Peso (Kg)', '0,149');
+    setVital('Temp. (ºC)', '24,94');
+    expect(read().weightKg).toBeNull();
+    expect(read().temperature).toBeNull();
+    setVital('Peso (Kg)', '0,150');
+    setVital('Temp. (ºC)', '24,95');
+    expect(read().weightKg).toBe(0.2);
+    expect(read().temperature).toBe(25);
+  });
+
+  it('só peso e temperatura arredondam: altura e glicemia mantêm a precisão', () => {
+    loadPatientFixture();
+    setVital('Altura (m)', '1,234');
+    setVital('Glicemia Capilar (mg/dL)', '95,55');
+    expect(read().heightM).toBe(1.234);
+    expect(read().glucose).toBe(95.55);
   });
 
   it('altura "1,234" vira 1.234 m e temperatura com vírgula vira ponto', () => {
