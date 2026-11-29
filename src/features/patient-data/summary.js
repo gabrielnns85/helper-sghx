@@ -1,6 +1,7 @@
 // Resumo do paciente no painel: nome, idade/nascimento, sexo, peso, Cartão SUS, CID e entrada.
 // Mãe, endereço, telefones, CPF, prontuário e os demais sinais vitais ficam na sessão e NUNCA aparecem aqui.
 // Todo texto entra por textContent (nada de innerHTML).
+import { ROUNDED_DECIMALS, roundTo } from './vitals.js';
 
 const SEX_LABEL = Object.freeze({ M: 'Masculino', F: 'Feminino' });
 const EMPTY = '—';
@@ -11,10 +12,10 @@ const ageAndBirth = ({ ageText, age, birthDate }) => {
   return [agePart, birthDate].filter(Boolean).join(' · ') || EMPTY;
 };
 
-/** 22 → "22 kg"; 7.5 → "7,5 kg"; sem peso, "—". */
+/** 22 → "22 kg"; 7.55 → "7,6 kg" (no máximo 1 casa); sem peso, "—". */
 const weightText = (vitals) => {
-  const kg = vitals?.weightKg;
-  return typeof kg === 'number' ? `${String(kg).replace('.', ',')} kg` : EMPTY;
+  const kg = typeof vitals?.weightKg === 'number' ? roundTo(vitals.weightKg, ROUNDED_DECIMALS) : null;
+  return kg === null ? EMPTY : `${String(kg).replace('.', ',')} kg`;
 };
 
 const cidText = (cid) => {
