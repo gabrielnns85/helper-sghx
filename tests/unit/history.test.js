@@ -17,10 +17,29 @@ describe('parseAcolhimentoEntries', () => {
     expect(parseAcolhimentoEntries(html)).toEqual([{ attendance: 1001, seq: 1, dateTime: '29/11/2026 15:20:00' }]);
   });
 
-  it('reconhece o acolhimento pelo texto do procedimento, sem acento e sem depender do código', () => {
-    const html = indexHtml(indexRow({ action: 99, procedure: 'Acolhimento / Classificação de Risco' }));
+  it('sem o atributo do código de ação, reconhece o acolhimento pelo texto do procedimento, sem acento', () => {
+    const html = indexHtml(indexRow({ action: null, procedure: 'Acolhimento / Classificação de Risco' }));
     expect(parseAcolhimentoEntries(html)).toHaveLength(1);
-    expect(parseAcolhimentoEntries(indexHtml(indexRow({ action: 99, procedure: 'ACOLHIMENTO / CLASSIFICACAO DE RISCO' })))).toHaveLength(1);
+    expect(parseAcolhimentoEntries(indexHtml(indexRow({ action: null, procedure: 'ACOLHIMENTO / CLASSIFICACAO DE RISCO' })))).toHaveLength(1);
+  });
+
+  it('atributo de código vazio conta como ausente: vale o texto do procedimento', () => {
+    const html = '<tr data-codacaodestino="" data-numatendimento="1001" data-datatendimento="29/11/2026 15:20:00"><td>ACOLHIMENTO / CLASSIFICACAO</td></tr>';
+    expect(parseAcolhimentoEntries(html)).toHaveLength(1);
+  });
+
+  it('com código de ação diferente de 3, a linha é descartada mesmo que o texto cite "acolhimento"', () => {
+    const html = indexHtml(
+      indexRow({ action: 5, procedure: 'ATENDIMENTO MEDICO APOS ACOLHIMENTO' }),
+      indexRow({ action: 99, procedure: 'Acolhimento / Classificação de Risco' }),
+      indexRow({ action: 18, procedure: 'REAVALIACAO DO ACOLHIMENTO' }),
+    );
+    expect(parseAcolhimentoEntries(html)).toEqual([]);
+  });
+
+  it('código 3 vale mesmo com texto sem a palavra acolhimento, e o texto não reabilita outros códigos', () => {
+    const html = indexHtml(indexRow({ action: 3, procedure: 'OUTRO TEXTO', seq: 1 }), indexRow({ action: 5, procedure: ACOLHIMENTO, seq: 2 }));
+    expect(parseAcolhimentoEntries(html).map((entry) => entry.seq)).toEqual([1]);
   });
 
   it('reconhece o acolhimento pelo código de ação 3 mesmo com outro texto', () => {
@@ -70,6 +89,8 @@ describe('pickEntry', () => {
     expect(pickEntry(list, 1001)).toEqual({ date: '29/11/2026', time: '18:45' });
   });
 
+  // Decisão do usuário (#16): a entrada é o acolhimento MAIS RECENTE do Histórico; se nenhum for do mesmo
+  // atendimento, vale o mais recente da janela de 30 dias (preferir o do atendimento é só um refinamento).
   it('sem acolhimento do atendimento, usa o mais recente de todos', () => {
     const list = entries([1001, '27/11/2026 15:20:00'], [1002, '28/11/2026 09:05:00']);
     expect(pickEntry(list, 1003)).toEqual({ date: '28/11/2026', time: '09:05' });
