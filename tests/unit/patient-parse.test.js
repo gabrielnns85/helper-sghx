@@ -30,7 +30,6 @@ describe('parsePatient: identificação', () => {
       sex: 'M',
       susCard: String(FAKE_SUS),
       cpf: FAKE_CPF.trim(),
-      medicalRecord: '782657',
       address: {
         street: 'RUA SINTETICA',
         number: '100',
@@ -40,7 +39,6 @@ describe('parsePatient: identificação', () => {
         formatted: 'RUA SINTETICA, 100 AP 1 - BAIRRO TESTE - CIDADE TESTE / SP',
       },
       phones: { cell: '11900000000', landline: '1130000000', home: null },
-      entry: { date: '29/11/2026', time: '15:34' },
       cid: { code: 'X000', description: 'DESCRICAO TESTE' },
     });
   });
@@ -58,6 +56,11 @@ describe('parsePatient: identificação', () => {
     const patient = read();
     expect(patient.susCard).toBe('700000000000001');
     expect(patient.cpf).toBe('00000000019');
+  });
+
+  it('nome social igual ao nome oficial vira null (o SGHx repete o nome quando não há social)', () => {
+    expect(read({ painel: { NomOficialSocial: 'PACIENTE SINTETICO' } }).socialName).toBeNull();
+    expect(read({ painel: { NomOficialSocial: ' paciente   sintetico ' } }).socialName).toBeNull();
   });
 
   it('deixa o nome social e a mãe como null quando vêm vazios', () => {
@@ -81,34 +84,14 @@ describe('parsePatient: telefones', () => {
   });
 });
 
-describe('parsePatient: data e hora de entrada', () => {
-  it('junta a hora de Hr.Entrada com a data de DataInicioConsulta', () => {
-    expect(read().entry).toEqual({ date: '29/11/2026', time: '15:34' });
+describe('parsePatient: entrada e prontuário', () => {
+  it('não lê a entrada do DOM (ela vem do acolhimento no Histórico)', () => {
+    expect(read()).not.toHaveProperty('entry');
+    expect(read({ container: { Atendimento: { NomUsuario: 'PACIENTE SINTETICO - 36 ANO(S) - Atendido por MEDICO TESTE' } } })).not.toHaveProperty('entry');
   });
 
-  it('entrada antes da meia-noite e consulta depois: a data é a do dia anterior', () => {
-    const entrada = read({
-      container: {
-        DataInicioConsulta: '30/11/2026 00:10:00',
-        Atendimento: { NomUsuario: 'PACIENTE SINTETICO - 36 ANO(S) - Hr.Entrada: 23:50 - Espera: 00:20:00' },
-      },
-    }).entry;
-    expect(entrada).toEqual({ date: '29/11/2026', time: '23:50' });
-  });
-
-  it('a virada de mês também volta um dia', () => {
-    const entrada = read({
-      container: {
-        DataInicioConsulta: '01/12/2026 00:05:00',
-        Atendimento: { NomUsuario: 'PACIENTE SINTETICO - 36 ANO(S) - Hr.Entrada: 23:59 - Espera: 00:06:00' },
-      },
-    }).entry;
-    expect(entrada).toEqual({ date: '30/11/2026', time: '23:59' });
-  });
-
-  it('sem Hr.Entrada no nome do atendimento, a entrada é null', () => {
-    const patient = read({ container: { Atendimento: { NomUsuario: 'PACIENTE SINTETICO - 36 ANO(S) - Atendido por MEDICO TESTE' } } });
-    expect(patient.entry).toBeNull();
+  it('não repete o prontuário (é o mesmo número do código do usuário)', () => {
+    expect(read()).not.toHaveProperty('medicalRecord');
   });
 });
 
@@ -164,7 +147,7 @@ describe('parsePatient: telas incompletas (campo que não existe fica null, nunc
   it('sem o #Consulta_Container, atendimento e entrada ficam null', () => {
     loadPatientFixture();
     document.querySelector('#Consulta_Container').remove();
-    expect(parsePatient(document)).toMatchObject({ attendanceNumber: null, attendanceSeq: null, entry: null, cid: null });
+    expect(parsePatient(document)).toMatchObject({ attendanceNumber: null, attendanceSeq: null, cid: null });
   });
 
   it('data-model com JSON inválido não lança e deixa o nome null', () => {
@@ -175,7 +158,7 @@ describe('parsePatient: telas incompletas (campo que não existe fica null, nunc
 
   it('em tela sem consulta (fila) tudo fica null', () => {
     document.body.innerHTML = '<select id="Fila_CodAgrupamento"></select>';
-    expect(parsePatient(document)).toMatchObject({ name: null, userCode: null, entry: null, cid: null });
+    expect(parsePatient(document)).toMatchObject({ name: null, userCode: null, cid: null });
   });
 
   it('o nome lido vem como está na tela, a validação é de validatePatient (ver patient-validate)', () => {
@@ -186,7 +169,7 @@ describe('parsePatient: telas incompletas (campo que não existe fica null, nunc
 describe('parsePatient: imutabilidade e somente leitura', () => {
   it('devolve o paciente e os objetos internos congelados', () => {
     const patient = read();
-    for (const value of [patient, patient.address, patient.phones, patient.entry, patient.cid]) {
+    for (const value of [patient, patient.address, patient.phones, patient.cid]) {
       expect(Object.isFrozen(value)).toBe(true);
     }
   });
