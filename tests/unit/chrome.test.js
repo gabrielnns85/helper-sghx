@@ -12,6 +12,9 @@ import {
   findFreePort,
   isPortFree,
   ensureBrowser,
+  profileLockPid,
+  isProfileInUse,
+  parseSavedPort,
 } from '../../scripts/chrome.mjs';
 
 const ROOT = join('/projeto', 'worktree-74');
@@ -189,5 +192,39 @@ describe('ensureBrowser', () => {
       },
     });
     await expect(ensureBrowser(target, deps)).rejects.toThrow(/Não foi possível baixar o Chrome for Testing/);
+  });
+});
+
+describe('perfil já aberto (2ª execução na mesma worktree)', () => {
+  it('lê o PID do SingletonLock do Chrome (host-PID)', () => {
+    expect(profileLockPid('Gabriels-MBP.local-66410')).toBe(66410);
+    expect(profileLockPid('meu-host-com-hifens-123')).toBe(123);
+    expect(profileLockPid('lixo')).toBeNull();
+  });
+
+  it('considera o perfil em uso quando o PID do lock está vivo', () => {
+    const readlink = () => 'host-66410';
+    expect(isProfileInUse({ profileDir: '/p', readlink, isAlive: (pid) => pid === 66410 })).toBe(true);
+    expect(isProfileInUse({ profileDir: '/p', readlink, isAlive: () => false })).toBe(false);
+  });
+
+  it('procura o lock dentro do perfil', () => {
+    const readlink = vi.fn(() => 'host-1');
+    isProfileInUse({ profileDir: '/p', readlink, isAlive: () => true });
+    expect(readlink).toHaveBeenCalledWith(join('/p', 'SingletonLock'));
+  });
+
+  it('sem lock (Chrome fechado ou Windows) o perfil está livre', () => {
+    const readlink = () => {
+      throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' });
+    };
+    expect(isProfileInUse({ profileDir: '/p', readlink, isAlive: () => true })).toBe(false);
+  });
+
+  it('lê a porta de depuração salva na 1ª execução', () => {
+    expect(parseSavedPort('9334\n')).toBe(9334);
+    expect(parseSavedPort('abc')).toBeNull();
+    expect(parseSavedPort('')).toBeNull();
+    expect(parseSavedPort('80')).toBeNull();
   });
 });
