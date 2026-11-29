@@ -48,12 +48,13 @@ export function createPatientDataFeature({ root = document, pollMs = POLL_MS } =
   let ownerKey = null; // identidade (paciente:atendimento) a quem esse atendimento pertence
   let loader = null;
   let dirty = false;
-  let view = Object.freeze({ status: 'waiting', patient: null });
+  let view = Object.freeze({ status: 'waiting', patient: null, entryFailed: false });
   const listeners = new Set();
 
   const setView = (next) => {
-    if (next.status === view.status && next.patient === view.patient) return;
-    view = Object.freeze(next);
+    const entryFailed = next.entryFailed ?? false;
+    if (next.status === view.status && next.patient === view.patient && entryFailed === view.entryFailed) return;
+    view = Object.freeze({ ...next, entryFailed });
     for (const listener of [...listeners]) listener();
   };
 
@@ -90,7 +91,11 @@ export function createPatientDataFeature({ root = document, pollMs = POLL_MS } =
     loader.ensure({ key, userCode: parsed.userCode, attendanceNumber: parsed.attendanceNumber });
     const patient = Object.freeze({ ...parsed, entry: loader.entryFor(key) });
     const signature = JSON.stringify(patient);
-    if (signature === saved?.signature) return;
+    const entryFailed = loader.failedFor(key); // só para o painel: nunca entra no objeto da sessão
+    if (signature === saved?.signature) {
+      setView({ status: 'ok', patient: saved.patient, entryFailed });
+      return;
+    }
     if (ownerKey !== null && key !== ownerKey) await switchAttendance(key);
     if (run !== generation) return;
     await ensureAttendance();
@@ -99,7 +104,7 @@ export function createPatientDataFeature({ root = document, pollMs = POLL_MS } =
     if (run !== generation) return;
     ownerKey = key;
     saved = { signature, patient };
-    setView({ status: 'ok', patient });
+    setView({ status: 'ok', patient, entryFailed });
   }
 
   /** Relê a tela e grava na sessão só se algo mudou; sem identidade ou nome válido, tira o paciente da sessão. */
@@ -165,7 +170,7 @@ export function createPatientDataFeature({ root = document, pollMs = POLL_MS } =
   const onScreen = () => (inConsulta(ctx.screen.current()) ? start() : stop());
 
   function renderSection(el, { signal }) {
-    const paint = () => renderSummary(el, { patient: view.patient, message: STATUS_TEXT[view.status] });
+    const paint = () => renderSummary(el, { patient: view.patient, message: STATUS_TEXT[view.status], entryFailed: view.entryFailed });
     listeners.add(paint);
     signal.addEventListener('abort', () => listeners.delete(paint));
     paint();
