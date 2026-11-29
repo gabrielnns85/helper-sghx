@@ -127,7 +127,7 @@ describe('patient-data: entrada pelo Histórico', () => {
     patchPainel({ CodUsuario: 900001, NomUsuario: 'OUTRO PACIENTE SINTETICO' });
     patchContainer({ NumAtendimento: 2002 });
     await t.tick(POLL_MS * 2);
-    expect(request).toHaveBeenLastCalledWith('fetchHistoryIndex', { codUsuario: 900001 });
+    expect(request).toHaveBeenLastCalledWith('fetchHistoryIndex', { codUsuario: 900001 }, expect.any(Object));
     expect(lastSaved(t.session)).toMatchObject({ userCode: 900001, entry: { date: '29/11/2026', time: '18:00' } });
   });
 
