@@ -17,7 +17,7 @@ import {
   resolveBuildId,
 } from '@puppeteer/browsers';
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -37,12 +37,13 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
 /**
  * @param {{ root: string, home: string, env: Record<string, string | undefined> }} input
- * @returns {{ browserCacheDir: string, profileDir: string, extensionDir: string }}
+ * @returns {{ browserCacheDir: string, profileDir: string, portFile: string, extensionDir: string }}
  */
 export function resolvePaths({ root, home, env }) {
   return {
     browserCacheDir: env.HELPER_SGHX_CHROME_CACHE || join(home, '.cache', 'helper-sghx', 'chrome'),
     profileDir: join(root, '.chrome', 'profile'),
+    portFile: join(root, '.chrome', 'devtools-port'),
     extensionDir: join(root, 'dist', 'extension'),
   };
 }
@@ -61,10 +62,16 @@ function parseUrl(value) {
   return value;
 }
 
+/** @param {string | undefined} value @returns {number | null} */
+function toPort(value) {
+  const port = Number(value);
+  return /^\d+$/.test(value ?? '') && port >= MIN_PORT && port <= MAX_PORT ? port : null;
+}
+
 /** @param {string | undefined} value @returns {number} */
 function parsePort(value) {
-  const port = Number(value);
-  if (!/^\d+$/.test(value ?? '') || port < MIN_PORT || port > MAX_PORT) {
+  const port = toPort(value);
+  if (port === null) {
     throw new Error(`Porta inválida: "${value ?? ''}". Use um número entre ${MIN_PORT} e ${MAX_PORT}.`);
   }
   return port;
@@ -143,6 +150,41 @@ export async function findFreePort({ start, isFree, attempts = PORT_ATTEMPTS }) 
   throw new Error(`Nenhuma porta livre entre ${start} e ${start + attempts - 1}. Feche outro Chrome for Testing ou use --port=N.`);
 }
 
+/**
+ * PID do dono do perfil, lido do alvo do link SingletonLock do Chrome ("<host>-<pid>").
+ * @param {string} lockTarget
+ * @returns {number | null}
+ */
+export function profileLockPid(lockTarget) {
+  const match = /-(\d+)$/.exec(lockTarget);
+  return match ? Number(match[1]) : null;
+}
+
+/**
+ * Perfil já aberto por um Chrome vivo? Nesse caso, abrir de novo só cria uma janela nele:
+ * a porta e a extensão continuam as da 1ª execução. No Windows não há SingletonLock (sempre false).
+ * @param {{ profileDir: string, readlink: (path: string) => string, isAlive: (pid: number) => boolean }} input
+ * @returns {boolean}
+ */
+export function isProfileInUse({ profileDir, readlink, isAlive }) {
+  let target;
+  try {
+    target = readlink(join(profileDir, 'SingletonLock'));
+  } catch {
+    return false;
+  }
+  const pid = profileLockPid(target);
+  return pid !== null && isAlive(pid);
+}
+
+/**
+ * @param {string} content conteúdo de .chrome/devtools-port
+ * @returns {number | null}
+ */
+export function parseSavedPort(content) {
+  return toPort(content.trim());
+}
+
 /** Versão mais nova do Chrome já baixada para esta plataforma (uso offline). */
 async function newestInstalled({ cacheDir, platform }, deps) {
   const installed = await deps.getInstalledBrowsers({ cacheDir });
@@ -188,27 +230,64 @@ function launch(executablePath, args) {
   });
 }
 
+/** Porta pedida com --port (precisa estar livre) ou a primeira livre a partir da padrão. */
+async function pickDebugPort(requested) {
+  if (requested === null) return findFreePort({ start: DEFAULT_DEBUG_PORT, isFree: isPortFree });
+  if (!(await isPortFree(requested))) throw new Error(`Porta ${requested} ocupada. Escolha outra com --port=N.`);
+  return requested;
+}
+
+/** @param {number} pid @returns {boolean} */
+function isProcessAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error.code === 'EPERM';
+  }
+}
+
+/** @param {string} portFile @returns {number | null} */
+function readSavedPort(portFile) {
+  try {
+    return parseSavedPort(readFileSync(portFile, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Sempre passa os argumentos completos: com o perfil aberto, o Chrome só abre a URL na janela
+ * existente e ignora o resto; se ele acabou de fechar, o novo processo sobe com extensão e porta.
+ */
+async function openChrome(executablePath, paths, url, requestedPort) {
+  const inUse = isProfileInUse({ profileDir: paths.profileDir, readlink: readlinkSync, isAlive: isProcessAlive });
+  const savedPort = inUse ? readSavedPort(paths.portFile) : null;
+  const debugPort = savedPort ?? (await pickDebugPort(requestedPort));
+  await launch(executablePath, buildChromeArgs({ ...paths, url, debugPort }));
+  // Perfil aberto sem porta salva (janela antiga): a porta nova seria ignorada, não grava.
+  const portKnown = !inUse || savedPort !== null;
+  if (!inUse) writeFileSync(paths.portFile, `${debugPort}\n`);
+  const lines = inUse
+    ? [
+        'Este perfil já estava aberto: a URL foi aberta na janela existente.',
+        'A extensão foi rebuildada mas NÃO recarregada: use chrome://extensions → recarregar.',
+      ]
+    : [`Chrome for Testing aberto com a extensão (${paths.extensionDir}).`, `Perfil:   ${paths.profileDir}`];
+  const devtools = portKnown ? `http://${LOOPBACK}:${debugPort}` : 'porta desconhecida (feche este Chrome e rode de novo)';
+  console.log([...lines, `DevTools: ${devtools}`].join('\n'));
+}
+
 async function main() {
   const { url, port } = parseArgs(process.argv.slice(2));
   const paths = resolvePaths({ root: ROOT, home: homedir(), env: process.env });
-  const debugPort = port ?? (await findFreePort({ start: DEFAULT_DEBUG_PORT, isFree: isPortFree }));
-  if (port && !(await isPortFree(port))) throw new Error(`Porta ${port} ocupada. Escolha outra com --port=N.`);
-
   await build();
   const platform = resolvePlatform(detectBrowserPlatform);
   const executablePath = await ensureBrowser(
     { cacheDir: paths.browserCacheDir, platform },
     { resolveBuildId, computeExecutablePath, install, getInstalledBrowsers, exists: existsSync, log: console.log },
   );
-  await launch(executablePath, buildChromeArgs({ ...paths, url, debugPort }));
-  console.log(
-    [
-      `Chrome for Testing aberto com a extensão (${paths.extensionDir}).`,
-      `Perfil:   ${paths.profileDir}`,
-      `DevTools: http://${LOOPBACK}:${debugPort}`,
-      'Se este perfil já estava aberto, a extensão NÃO recarrega: use chrome://extensions → recarregar.',
-    ].join('\n'),
-  );
+  await openChrome(executablePath, paths, url, port);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
