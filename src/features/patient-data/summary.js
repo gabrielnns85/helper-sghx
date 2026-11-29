@@ -1,5 +1,5 @@
-// Resumo do paciente no painel: só nome, idade/nascimento, sexo, Cartão SUS, CID e entrada.
-// Mãe, endereço, telefones, CPF e prontuário ficam na sessão e NUNCA aparecem aqui.
+// Resumo do paciente no painel: nome, idade/nascimento, sexo, peso, Cartão SUS, CID e entrada.
+// Mãe, endereço, telefones, CPF, prontuário e os demais sinais vitais ficam na sessão e NUNCA aparecem aqui.
 // Todo texto entra por textContent (nada de innerHTML).
 
 const SEX_LABEL = Object.freeze({ M: 'Masculino', F: 'Feminino' });
@@ -9,6 +9,12 @@ const CID_PENDING = 'ainda não informado';
 const ageAndBirth = ({ ageText, age, birthDate }) => {
   const agePart = ageText ?? (age === null || age === undefined ? null : `${age} anos`);
   return [agePart, birthDate].filter(Boolean).join(' · ') || EMPTY;
+};
+
+/** 22 → "22 kg"; 7.5 → "7,5 kg"; sem peso, "—". */
+const weightText = (vitals) => {
+  const kg = vitals?.weightKg;
+  return typeof kg === 'number' ? `${String(kg).replace('.', ',')} kg` : EMPTY;
 };
 
 const cidText = (cid) => {
@@ -29,6 +35,7 @@ export function buildSummary(patient) {
     row('name', 'Nome', patient.name ?? EMPTY),
     row('ageBirth', 'Idade / nascimento', ageAndBirth(patient)),
     row('sex', 'Sexo', SEX_LABEL[patient.sex] ?? patient.sex ?? EMPTY),
+    row('weight', 'Peso', weightText(patient.vitals)),
     row('susCard', 'Cartão SUS', patient.susCard ?? EMPTY),
     row('cid', 'CID', cidText(patient.cid)),
     row('entry', 'Entrada', entryText(patient.entry)),

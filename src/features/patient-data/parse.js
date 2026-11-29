@@ -2,6 +2,7 @@
 // Função pura: só lê o DOM (nada de cliques, escrita, console ou rede) e devolve um objeto congelado.
 import { readCid } from './cid.js';
 import { cleanPhone, dateOnly, digits, readModel, sameName, sexFrom, text } from './format.js';
+import { readVitals } from './vitals.js';
 
 const CONSULTA_MODAL = '#Consulta_Modal';
 const PANEL = '.PainelDadosUsuario[data-model]';
@@ -30,7 +31,8 @@ function readPhones(panel) {
 
 /**
  * Dados do paciente e do atendimento em tela. Campo que não existe ou veio inválido fica null.
- * O CID vem do campo vivo da aba Avaliação (vazio até o médico salvar o diagnóstico). A entrada não vem
+ * O CID vem do campo vivo da aba Avaliação (vazio até o médico salvar o diagnóstico); os sinais vitais e
+ * o peso, da aba Objetivo (vitals.js). A entrada não vem
  * daqui: é o acolhimento mais recente do Histórico (src/core/history.js), juntado pela feature.
  *
  * @param {ParentNode} [root]
@@ -40,7 +42,8 @@ function readPhones(panel) {
  *   birthDate: string | null, age: number | null, ageText: string | null, sex: string | null,
  *   susCard: string | null, cpf: string | null,
  *   address: object, phones: object,
- *   cid: { code: string | null, description: string | null } | null }>}
+ *   cid: { code: string | null, description: string | null } | null,
+ *   vitals: ReturnType<typeof readVitals> }>}
  */
 export function parsePatient(root = document) {
   const scope = root.querySelector(CONSULTA_MODAL) ?? root;
@@ -68,5 +71,6 @@ export function parsePatient(root = document) {
     address: readAddress(panel),
     phones: readPhones(panel),
     cid: readCid(scope),
+    vitals: readVitals(scope),
   });
 }
