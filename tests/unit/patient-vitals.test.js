@@ -16,6 +16,7 @@ const ALL_NULL = {
   heartRate: null,
   respiratoryRate: null,
   oxygenSaturation: null,
+  glucose: null,
   weightKg: null,
   heightM: null,
 };
@@ -31,14 +32,18 @@ describe('readVitals: conversões', () => {
       heartRate: 88,
       respiratoryRate: 18,
       oxygenSaturation: 97,
+      glucose: 95,
       weightKg: 22,
       heightM: 1.1,
     });
   });
 
-  it('não inclui glicemia nem massa corporal', () => {
+  it('inclui a glicemia, mas não a massa corporal', () => {
     loadPatientFixture();
-    expect(Object.keys(read()).sort()).toEqual(Object.keys(ALL_NULL).sort());
+    const keys = Object.keys(read());
+    expect(keys).toContain('glucose');
+    expect(keys).not.toContain('bodyMass');
+    expect(keys.sort()).toEqual(Object.keys(ALL_NULL).sort());
   });
 
   it('o objeto e a pressão são congelados', () => {
@@ -96,6 +101,11 @@ describe('readVitals: vazio, inválido e implausível viram null', () => {
     ['Freq. Resp. (mrm)', 'respiratoryRate', '500'],
     ['Saturação (%O2)', 'oxygenSaturation', '0'],
     ['Saturação (%O2)', 'oxygenSaturation', '150'],
+    ['Glicemia Capilar (mg/dL)', 'glucose', ''],
+    ['Glicemia Capilar (mg/dL)', 'glucose', '0'],
+    ['Glicemia Capilar (mg/dL)', 'glucose', '9'],
+    ['Glicemia Capilar (mg/dL)', 'glucose', '1501'],
+    ['Glicemia Capilar (mg/dL)', 'glucose', 'abc'],
   ])('%s = "%s" deixa %s null', (label, key, raw) => {
     loadPatientFixture();
     setVital(label, raw);
@@ -123,6 +133,27 @@ describe('readVitals: vazio, inválido e implausível viram null', () => {
     const vitals = read();
     expect(vitals.weightKg).toBeNull();
     expect(vitals.temperature).toBe(36.5);
+  });
+
+  it.each([
+    ['95', 95],
+    [' 120 ', 120],
+    ['10', 10],
+    ['1500', 1500],
+    ['95,5', 95.5],
+  ])('glicemia "%s" vira %s mg/dL', (raw, expected) => {
+    loadPatientFixture();
+    setVital('Glicemia Capilar (mg/dL)', raw);
+    expect(read().glucose).toBe(expected);
+  });
+
+  it('sem o campo de glicemia na ficha, glucose é null e o resto segue', () => {
+    loadPatientFixture();
+    removeVital('Glicemia Capilar (mg/dL)');
+    const vitals = read();
+    expect(vitals.glucose).toBeNull();
+    expect(vitals.weightKg).toBe(22);
+    expect(Object.isFrozen(vitals)).toBe(true);
   });
 
   it('sem a aba Objetivo, todos null (e não lança)', () => {
