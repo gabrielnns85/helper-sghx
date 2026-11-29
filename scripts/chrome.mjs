@@ -17,7 +17,7 @@ import {
   resolveBuildId,
 } from '@puppeteer/browsers';
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -264,6 +264,8 @@ async function openChrome(executablePath, paths, url, requestedPort) {
   const inUse = isProfileInUse({ profileDir: paths.profileDir, readlink: readlinkSync, isAlive: isProcessAlive });
   const savedPort = inUse ? readSavedPort(paths.portFile) : null;
   const debugPort = savedPort ?? (await pickDebugPort(requestedPort));
+  // Cria .chrome/ antes: o evento 'spawn' chega antes de o Chrome criar o perfil.
+  mkdirSync(paths.profileDir, { recursive: true });
   await launch(executablePath, buildChromeArgs({ ...paths, url, debugPort }));
   // Perfil aberto sem porta salva (janela antiga): a porta nova seria ignorada, não grava.
   const portKnown = !inUse || savedPort !== null;
