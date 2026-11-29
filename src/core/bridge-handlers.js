@@ -1,5 +1,6 @@
 import { createResponse } from './bridge-protocol.js';
 import { setPageFieldValue } from './dom/page-fields.js';
+import { historyRange, parseAcolhimentoEntries } from './history.js';
 
 /** Modal "Certificado em Nuvem" da tela de login (skill sghx, MAPA.md §1 passo 2a). */
 const CLOUD_PROVIDER_MODAL = '#modalProvedorCertificado';
@@ -30,6 +31,36 @@ function submitCloudProvider(win) {
   return { clicked: true };
 }
 
+/** Índice do Histórico: só leitura, o mesmo pedido da aba Histórico (MAPA.md §16). */
+const HISTORY_ENDPOINT = 'CompartilhadoHistoricoUsuario/BuscaGridIndice';
+const HISTORY_INDEX_VISUALIZATION = '2';
+const HISTORY_TIMEOUT_MS = 10_000;
+
+/**
+ * Pede o Índice do Histórico pelo `ajax` da própria página e devolve SÓ os acolhimentos parseados
+ * (nunca o HTML, que é dado de paciente). Rejeita se faltar o ajax, vier resposta estranha ou passar
+ * de 10 s.
+ */
+function fetchHistoryIndex(win, payload) {
+  const codUsuario = payload?.codUsuario;
+  if (!Number.isInteger(codUsuario) || codUsuario <= 0) {
+    return Promise.reject(new Error('codUsuario inválido para ler o Histórico'));
+  }
+  if (typeof win.ajax !== 'function' || typeof win.getGlobalUrl !== 'function') {
+    return Promise.reject(new Error('A página não tem ajax/getGlobalUrl para ler o Histórico'));
+  }
+  const { from, to } = historyRange();
+  const data = { CodUsuario: codUsuario, DatInicial: from, DatFinal: to, TipoVisualizacao: HISTORY_INDEX_VISUALIZATION };
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('O Histórico não respondeu dentro do tempo')), HISTORY_TIMEOUT_MS);
+    win.ajax(win.getGlobalUrl(HISTORY_ENDPOINT), data, (html) => {
+      clearTimeout(timer);
+      if (typeof html === 'string') resolve(parseAcolhimentoEntries(html));
+      else reject(new Error('Resposta inesperada do Histórico'));
+    });
+  });
+}
+
 /**
  * Comandos que a ponte (mundo MAIN) aceita. Nada aqui pode salvar no
  * prontuário: os comandos só leem o estado da página ou preenchem campos,
@@ -47,6 +78,10 @@ export function createPageHandlers(win) {
     },
     submitCloudProvider() {
       return submitCloudProvider(win);
+    },
+    // Acolhimentos do Histórico (data/hora da entrada do paciente): leitura, ver src/core/history.js.
+    fetchHistoryIndex(payload) {
+      return fetchHistoryIndex(win, payload);
     },
   };
 }
