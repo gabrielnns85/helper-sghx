@@ -16,6 +16,7 @@ describe('detectScreen: uma fixture por tela', () => {
     ['prescricao-medicamento', SCREEN.PRESCRICAO, ['fila', 'consulta', 'prescricao']],
     ['solicitacao-procedimentos', SCREEN.SOLICITACAO_PROCEDIMENTO, ['fila', 'consulta', 'solicitacao-procedimento']],
     ['atestado-medico', SCREEN.ATESTADO, ['fila', 'consulta', 'atestado']],
+    ['leito-observacao', SCREEN.LEITO_OBSERVACAO, ['fila', 'leito-observacao']],
   ])('%s → %s', (fixture, id, stack) => {
     // Arrange
     loadFixture(fixture);
