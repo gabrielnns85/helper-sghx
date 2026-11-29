@@ -84,19 +84,21 @@ function solicitacaoModal({ cid }) {
       <tbody data-bind="foreach: ListaSolicitacaoProcedimentos"></tbody></table>`);
 }
 
-function searchModal(rows) {
-  const trs = rows
-    .map((r) => `<tr data-codtabelasus="${r.internal}" data-codtabelasusoficial="${r.sigtap}" data-dsctabelasus="${r.dsc}"
-      data-indsituacao="3" data-indexigedetalhamento="0" class="table-tr"><td><input type="checkbox" title="Selecionar"></td>
-      <td>${r.sigtap}</td><td>${r.dsc.trim()}</td></tr>`)
-    .join('');
+/** Linhas da pesquisa. A grade abre VAZIA: só enche depois de Pesquisar (como no SGHx real). */
+const searchRowsHtml = (rows) => rows
+  .map((r) => `<tr data-codtabelasus="${r.internal}" data-codtabelasusoficial="${r.sigtap}" data-dsctabelasus="${r.dsc}"
+    data-indsituacao="3" data-indexigedetalhamento="0" class="table-tr"><td><input type="checkbox" title="Selecionar"></td>
+    <td>${r.sigtap}</td><td>${r.dsc.trim()}</td></tr>`)
+  .join('');
+
+function searchModal() {
   return modal('modalPesquisaProcedimentoCompleto', 'Pesquisa de Procedimento', `
     <div class="toolbar-box"><a href="#" id="PesquisaProcedimentoCompletoToolbar_Selecionar">Selecionar</a>
       <a href="#" id="PesquisaProcedimentoCompletoToolbar_Pesquisar">Pesquisar</a>
       <a href="#" id="PesquisaProcedimentoCompletoToolbar_Sair">Sair</a></div>
     <input type="text" id="inputPesquisaProcedimentoCompleto"><input type="text" id="inputPesquisaCodigo">
     <table><thead><tr><th>Selecionar</th><th>Código</th><th>Nome Procedimento</th></tr></thead>
-      <tbody id="gridResultadoPesquisaProcedimentoCompleto">${trs}</tbody></table>`);
+      <tbody id="gridResultadoPesquisaProcedimentoCompleto"></tbody></table>`);
 }
 
 function procedureRow(dsc, internal) {
@@ -166,16 +168,18 @@ const justificativaModal = () => modal('JustificativaFarmaciaExternaModal', 'Jus
  * @param {string} [opts.medWarning] aviso do SGHx ao escolher o medicamento da Farmácia Básica
  * @param {boolean} [opts.externalJustification] Inserir externo abre a justificativa
  * @param {Array} [opts.searchRows=SEARCH_ROWS]
+ * @param {number} [opts.ignoredInserts=0] cliques no Inserir ignorados (prescrição ainda carregando, como no SGHx)
  */
 export function installFakeSghx(opts = {}) {
   const {
     leito = false, condutasDisabled = false, cid, posologiaInicial = '.', medWarning,
     externalJustification = false, searchRows = SEARCH_ROWS,
   } = opts;
+  let ignoredInserts = opts.ignoredInserts ?? 0;
   document.body.innerHTML = consultaHtml({ leito });
   const content = document.querySelector('.content');
   const dx = installFakeDevExtreme(window);
-  const log = { saves: [], checkedInternal: [], conduta: [] };
+  const log = { saves: [], checkedInternal: [], conduta: [], searches: [], inserts: 0 };
   let selectedRow = null;
   let posologiaTarget = null;
 
@@ -193,7 +197,15 @@ export function installFakeSghx(opts = {}) {
       if (name === 'Solicitação De Procedimentos' && !byId('SolicitacaoProcedimentos_Modal')) append(solicitacaoModal({ cid }));
       if (name === 'Prescrição' && !byId('PrescricaoMedicamento_Modal')) append(prescricaoModal());
     },
-    pesquisar() { append(searchModal(searchRows)); },
+    pesquisar() { append(searchModal()); },
+    buscar() {
+      // Busca por nome, "contém", mínimo 3 letras (MAPA.md §10.1); sem acento-insensível, como no SGHx.
+      const term = byId('inputPesquisaProcedimentoCompleto').value.trim().toUpperCase();
+      log.searches.push(term);
+      const found = term.length < 3 ? [] : searchRows.filter((r) => r.dsc.toUpperCase().includes(term));
+      byId('gridResultadoPesquisaProcedimentoCompleto').innerHTML = searchRowsHtml(found);
+    },
+    sairPesquisa() { byId('modalPesquisaProcedimentoCompleto')?.remove(); },
     selecionar() {
       const search = byId('modalPesquisaProcedimentoCompleto');
       const checked = [...search.querySelectorAll('#gridResultadoPesquisaProcedimentoCompleto tr')]
@@ -217,6 +229,8 @@ export function installFakeSghx(opts = {}) {
       byId('ObservacaoProcedimentoModal').remove();
     },
     inserirBasica() {
+      log.inserts += 1;
+      if (ignoredInserts > 0) { ignoredInserts -= 1; return; }
       const grid = byId('PrescricaoMedicamento_GridFarmaciaBasica');
       const last = grid.lastElementChild;
       if (last && !last.querySelector('abbr.posologia').textContent) {
@@ -241,7 +255,9 @@ export function installFakeSghx(opts = {}) {
     posologiaExterna(a) { posologiaTarget = a.closest('tr'); append(posologiaExternaModal()); },
     salvarPosologiaExterna() {
       const text = byId('Posologia_Descricao').value;
-      posologiaTarget.querySelector('abbr.posologiaExterno').textContent = text;
+      // Como no SGHx: a linha mostra a posologia abreviada e guarda o texto inteiro no atributo da tr.
+      posologiaTarget.querySelector('abbr.posologiaExterno').textContent = text.length > 40 ? `${text.slice(0, 40)}...` : text;
+      posologiaTarget.setAttribute('data-dsc-posologia-original-externo', text);
       byId('PosologiaModal').remove();
     },
     salvarRegistro(id) {
@@ -254,6 +270,8 @@ export function installFakeSghx(opts = {}) {
     ['span[data-bind*="ChamaConduta"]', (t) => handlers.conduta(t)],
     ['span.btn-pesquisar', () => handlers.pesquisar()],
     ['#PesquisaProcedimentoCompletoToolbar_Selecionar', () => handlers.selecionar()],
+    ['#PesquisaProcedimentoCompletoToolbar_Pesquisar', () => handlers.buscar()],
+    ['#PesquisaProcedimentoCompletoToolbar_Sair', () => handlers.sairPesquisa()],
     ['tr[data-bind*="selecionaProcedimento"]', (t) => { selectedRow = t; }],
     ['a[data-bind*="inserirObservacao"]', () => handlers.observacao()],
     ['#ObservacaoProcedimentoToolbar_Salvar', () => handlers.salvarObservacao()],
