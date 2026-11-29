@@ -27,9 +27,12 @@ const RANGE = Object.freeze({
   diastolic: [10, 250],
 });
 
-/** Peso e temperatura valem com 1 casa decimal (as demais medidas mantêm a precisão da tela). */
+/**
+ * Só a temperatura é guardada com 1 casa decimal; as demais medidas (inclusive o peso, que vale para dose
+ * pediátrica) mantêm a precisão da tela. O peso é arredondado a 1 casa só na EXIBIÇÃO do resumo (summary.js).
+ */
 export const ROUNDED_DECIMALS = 1;
-const ROUNDED_KEYS = new Set(['temperature', 'weightKg']);
+const ROUNDED_KEYS = new Set(['temperature']);
 
 const TEXT_INPUT = 'input:not([type=radio]):not([type=checkbox]):not([type=hidden]):not([type=button])';
 
@@ -61,11 +64,10 @@ export function roundTo(value, decimals) {
 
 const within = (value, [min, max]) => (value !== null && value >= min && value <= max ? value : null);
 
-/** Número do campo; peso e temperatura são arredondados ANTES da faixa (que segue a mesma). */
+/** Número do campo: a faixa vale sobre o valor BRUTO; só depois a temperatura é arredondada. */
 function readNumber(root, key) {
-  const value = toNumber(rawValue(root, LABEL[key]));
-  const prepared = value !== null && ROUNDED_KEYS.has(key) ? roundTo(value, ROUNDED_DECIMALS) : value;
-  return within(prepared, RANGE[key]);
+  const value = within(toNumber(rawValue(root, LABEL[key])), RANGE[key]);
+  return value !== null && ROUNDED_KEYS.has(key) ? roundTo(value, ROUNDED_DECIMALS) : value;
 }
 
 /** "120/080" → { systolic: 120, diastolic: 80 }; precisa de duas pressões plausíveis, sistólica ≥ diastólica. */
