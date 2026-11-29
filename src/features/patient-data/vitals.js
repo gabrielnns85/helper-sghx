@@ -27,6 +27,10 @@ const RANGE = Object.freeze({
   diastolic: [10, 250],
 });
 
+/** Peso e temperatura valem com 1 casa decimal (as demais medidas mantêm a precisão da tela). */
+export const ROUNDED_DECIMALS = 1;
+const ROUNDED_KEYS = new Set(['temperature', 'weightKg']);
+
 const TEXT_INPUT = 'input:not([type=radio]):not([type=checkbox]):not([type=hidden]):not([type=button])';
 
 /** Sem acento nem caixa; "º" vira "o" para o label "Temp. (ºC)" casar de qualquer jeito. */
@@ -49,9 +53,20 @@ function toNumber(raw) {
   return Number(raw.replace(',', '.'));
 }
 
+/** Arredonda (meio para cima) pelo expoente decimal, sem o erro de ponto flutuante de x * 10. */
+export function roundTo(value, decimals) {
+  const rounded = Number(`${Math.round(Number(`${value}e${decimals}`))}e-${decimals}`);
+  return Number.isFinite(rounded) ? rounded : null;
+}
+
 const within = (value, [min, max]) => (value !== null && value >= min && value <= max ? value : null);
 
-const readNumber = (root, key) => within(toNumber(rawValue(root, LABEL[key])), RANGE[key]);
+/** Número do campo; peso e temperatura são arredondados ANTES da faixa (que segue a mesma). */
+function readNumber(root, key) {
+  const value = toNumber(rawValue(root, LABEL[key]));
+  const prepared = value !== null && ROUNDED_KEYS.has(key) ? roundTo(value, ROUNDED_DECIMALS) : value;
+  return within(prepared, RANGE[key]);
+}
 
 /** "120/080" → { systolic: 120, diastolic: 80 }; precisa de duas pressões plausíveis, sistólica ≥ diastólica. */
 function readBloodPressure(root) {
