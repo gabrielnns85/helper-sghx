@@ -24,9 +24,35 @@ npm test            # testes unitários (Vitest + jsdom)
 npm run test:watch  # testes em modo watch
 npm run build       # gera dist/extension/ e dist/helper-sghx-<versão>.zip
 npm run dev         # recompila dist/extension/ a cada mudança em src/
+npm run chrome      # builda e abre o Chrome for Testing com a extensão carregada
 ```
 
-Para carregar no navegador (Chrome ou Edge 111+): abra `chrome://extensions` ou `edge://extensions`, ative o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha `dist/extension/`. Ao abrir o SGHx, o console da página mostra `[helper-sghx] <versão> carregado`.
+### Testar no site real: `npm run chrome`
+
+O Chrome oficial (137+) ignora a flag `--load-extension`, então o padrão do projeto é o **Chrome for Testing**,
+que aceita a flag:
+
+```bash
+npm run chrome                          # abre o SGHx da UPA Jaçanã
+npm run chrome -- https://exemplo.com/  # abre outra URL
+npm run chrome -- --port=9340           # escolhe a porta de depuração
+```
+
+- **Navegador:** baixado uma vez por máquina em `~/.cache/helper-sghx/chrome` (troque com
+  `HELPER_SGHX_CHROME_CACHE`). Não guarda dados de ninguém.
+- **Perfil:** `.chrome/profile` dentro da worktree, isolado do seu Chrome pessoal. Guarda cookies e a sessão do SGHx:
+  o login persiste entre execuções e some quando a worktree é apagada. `.chrome/` está no `.gitignore`; **nunca
+  versione** essa pasta (o repositório é público).
+- **Depuração (DevTools/CDP):** aberta em `127.0.0.1`, a partir da porta 9333 (a próxima livre, se outra worktree já
+  estiver usando). A porta aparece no terminal e fica em `.chrome/devtools-port`. Agentes podem controlar esse Chrome
+  (chrome-devtools, Playwright `connectOverCDP`). Qualquer processo local também pode, inclusive a sessão do SGHx
+  logada: feche o navegador quando terminar.
+- **Depois de mudar o código:** com o navegador fechado, `npm run chrome` builda e abre de novo. Com ele aberto, o
+  comando rebuilda mas a extensão **não recarrega**: use **recarregar** em `chrome://extensions`.
+
+Carregar manualmente (Chrome ou Edge 111+, quando não der para usar o Chrome for Testing): `npm run build`, abra
+`chrome://extensions` ou `edge://extensions`, ative o **Modo do desenvolvedor**, clique em **Carregar sem compactação**
+e escolha `dist/extension/`. Ao abrir o SGHx, o console da página mostra `[helper-sghx] <versão> carregado`.
 
 **Configurações:** em `chrome://extensions`, abra **Detalhes** do helper-sghx → **Opções da extensão**. Ali ficam a
 unidade, o liga/desliga de cada automação, a fila e o intervalo de atualização. Salvar vale na hora nas abas abertas

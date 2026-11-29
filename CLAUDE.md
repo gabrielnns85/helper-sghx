@@ -6,6 +6,7 @@
 - Repositório **público**: jamais incluir dados de paciente, credenciais ou prints sem tarja em código, fixtures, commits ou issues.
 - **Não usar o código legado** (`legacy/`). A referência de telas, seletores, endpoints e catálogos do SGHx é a skill `sghx` (`~/.claude/skills/sghx`, carregar via Skill). Tela não mapeada → mapear na skill antes de implementar.
 - A extensão preenche campos, mas **nunca salva sem confirmação do médico**. Ao mapear telas com a skill, seguir as regras de somente leitura dela.
+- Teste no site real: `npm run chrome` (Chrome for Testing com a extensão, perfil em `.chrome/` da worktree, DevTools em `127.0.0.1` na porta impressa, padrão 9333). Nunca use o Chrome nem o perfil pessoal do médico/dev, e nunca versione `.chrome/`.
 - Idioma: código e identificadores em inglês; issues, docs, textos de UI e commits em português.
 
 ## ECC é o padrão para tudo que envolve código
