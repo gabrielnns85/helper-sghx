@@ -6,7 +6,7 @@ Toda funcionalidade, correção ou refatoração segue **esta ordem**, sem pular
 
 1. **Testes unitários primeiro** — escreva os testes que descrevem os critérios de aceite da issue. Eles devem **falhar** (vermelho). Use fixtures HTML **anonimizadas** em `tests/fixtures/` para simular as telas do SGHx.
 2. **Código** — implemente o mínimo para os testes passarem (verde). Refatore mantendo verde.
-3. **Implementação/integração** — ligue o código à extensão (painel, configuração, detecção de tela) e teste manualmente no navegador com a extensão carregada em modo desenvolvedor.
+3. **Implementação/integração** — ligue o código à extensão (painel, configuração, detecção de tela) e teste manualmente no site real com `npm run chrome` (Chrome for Testing com a extensão carregada e perfil próprio da worktree; ver README). Nunca use o Chrome ou o perfil pessoal do médico.
 4. **Pull Request** — só com tudo funcionando (testes verdes no CI + teste manual ok) abra o PR com `Closes #N` para avaliação. Nada vai para `main` sem PR revisado.
 
 ### Com Claude Code: usar o ECC
