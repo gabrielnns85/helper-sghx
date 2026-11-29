@@ -10,6 +10,7 @@ import {
 } from '../../src/features/medication-admin/procedure-steps.js';
 import { PROCEDURES, GENERIC_PROCEDURE } from '../../src/features/medication-admin/procedures.js';
 import { getOpenDialogs } from '../../src/core/dom/index.js';
+import { addDialog } from '../helpers/dialogs.js';
 
 const FAST = { timeout: 400 };
 let fake;
@@ -115,12 +116,30 @@ describe('setProcedureObservation: texto da medicação na observação da linha
     expect(document.querySelector('#ObservacaoProcedimentoModal')).toBeNull();
   });
 
-  it('corta o texto no limite de 1024 caracteres do campo', async () => {
+  it('texto acima de 1024 caracteres: erro, nunca corta (o nome do medicamento poderia sumir)', async () => {
     fake = installFakeSghx();
     await openSolicitacao();
     const row = await addProcedure(PROCEDURES.IM, FAST);
-    await setProcedureObservation(row, 'X'.repeat(2000), FAST);
-    expect(row.dataset.fakeObservacao).toHaveLength(1024);
+    await expect(setProcedureObservation(row, 'X'.repeat(1025), FAST)).rejects.toThrow(/1024/);
+    expect(row.dataset.fakeObservacao).toBeUndefined();
+  });
+
+  it('linha reaproveitada com outra medicação: acrescenta, nunca apaga a observação que já existe', async () => {
+    fake = installFakeSghx();
+    await openSolicitacao();
+    const row = await addProcedure(PROCEDURES.IM, FAST);
+    await setProcedureObservation(row, 'HALOPERIDOL - APLICAR 1 AMPOLA IM AGORA', FAST);
+    await setProcedureObservation(row, 'DICLOFENACO - APLICAR 1 AMPOLA IM AGORA', FAST);
+    expect(row.dataset.fakeObservacao).toBe('HALOPERIDOL - APLICAR 1 AMPOLA IM AGORA; DICLOFENACO - APLICAR 1 AMPOLA IM AGORA');
+  });
+
+  it('rodar de novo a mesma medicação não repete o texto', async () => {
+    fake = installFakeSghx();
+    await openSolicitacao();
+    const row = await addProcedure(PROCEDURES.IM, FAST);
+    await setProcedureObservation(row, 'DICLOFENACO - APLICAR', FAST);
+    await setProcedureObservation(row, 'DICLOFENACO - APLICAR', FAST);
+    expect(row.dataset.fakeObservacao).toBe('DICLOFENACO - APLICAR');
   });
 });
 
@@ -132,12 +151,19 @@ describe('fillClinicalNotes: dados clínicos (mínimo de 20 caracteres)', () => 
     expect(document.querySelector('#idTextAreaDadosClinicos').value).toBe('ADMINISTRAÇÃO DE MEDICAÇÃO: DICLOFENACO');
   });
 
-  it('não apaga o que o médico já escreveu', async () => {
+  it('não apaga o que o médico já escreveu: acrescenta depois', async () => {
     fake = installFakeSghx();
     await openSolicitacao();
     document.querySelector('#idTextAreaDadosClinicos').value = 'TEXTO DO MÉDICO';
+    await expect(fillClinicalNotes('ADMINISTRAÇÃO DE MEDICAÇÃO: DICLOFENACO', FAST)).resolves.toBe(true);
+    expect(document.querySelector('#idTextAreaDadosClinicos').value).toBe('TEXTO DO MÉDICO; ADMINISTRAÇÃO DE MEDICAÇÃO: DICLOFENACO');
+  });
+
+  it('não repete o texto que já está lá', async () => {
+    fake = installFakeSghx();
+    await openSolicitacao();
+    document.querySelector('#idTextAreaDadosClinicos').value = 'ADMINISTRAÇÃO DE MEDICAÇÃO: DICLOFENACO';
     await expect(fillClinicalNotes('ADMINISTRAÇÃO DE MEDICAÇÃO: DICLOFENACO', FAST)).resolves.toBe(false);
-    expect(document.querySelector('#idTextAreaDadosClinicos').value).toBe('TEXTO DO MÉDICO');
   });
 
   it(`recusa texto com menos de ${CLINICAL_NOTES_MIN} caracteres`, async () => {
@@ -175,6 +201,15 @@ describe('fillCid: CID-10 da solicitação', () => {
     await openSolicitacao();
     expect(await fillCid(null, FAST)).toBe('missing');
     expect(cidInput().value).toBe('');
+  });
+
+  it('outro aviso durante a conferência do CID: não fecha (o médico lê) e repassa o aviso', async () => {
+    fake = installFakeSghx();
+    await openSolicitacao();
+    const extra = () => addDialog({ title: 'Aviso', message: 'Paciente com alergia registrada' });
+    document.addEventListener('change', extra, { once: true });
+    await expect(fillCid('R529', FAST)).rejects.toThrow(/O SGHx avisou: "Paciente com alergia registrada"/);
+    expect(getOpenDialogs()).toHaveLength(1);
   });
 
   it('CID recusado pelo SGHx: fecha o aviso e explica', async () => {

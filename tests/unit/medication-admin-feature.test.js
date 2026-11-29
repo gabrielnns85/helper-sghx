@@ -19,19 +19,22 @@ function fakeUi() {
   };
 }
 
-function fakeSession(patient) {
+function fakeSession(patient, { broken = false } = {}) {
   return {
-    current: vi.fn(async () => (patient === undefined ? null : { id: 'a1' })),
-    get: vi.fn(async (key) => (key === 'paciente' ? patient ?? null : null)),
+    current: vi.fn(async () => (patient === undefined && !broken ? null : { id: 'a1' })),
+    get: vi.fn(async (key) => {
+      if (broken) throw new Error('sessão indisponível');
+      return key === 'paciente' ? patient ?? null : null;
+    }),
   };
 }
 
-async function setup({ sghx = {}, patient, autoSave, screenId = SCREEN.CONSULTA } = {}) {
+async function setup({ sghx = {}, patient, autoSave, screenId = SCREEN.CONSULTA, brokenSession = false } = {}) {
   fake = installFakeSghx(sghx);
   const ui = fakeUi();
   const feature = createMedicationAdminFeature({ root: document, timeout: FAST, autoSave });
   const screen = { current: () => ({ id: screenId, stack: ['fila', screenId] }), subscribe: () => () => {} };
-  await feature.init({ ui, bridge: fake.bridge, session: fakeSession(patient), screen });
+  await feature.init({ ui, bridge: fake.bridge, session: fakeSession(patient, { broken: brokenSession }), screen });
   const el = document.createElement('div');
   ui.sections[0].render(el, { screen: screen.current(), signal: new AbortController().signal });
   return {
@@ -74,7 +77,7 @@ describe('medication-admin: medicação comum (sem prescrição)', () => {
     await t.feature.run('im');
 
     expect(fake.log.checkedInternal).toEqual([4690]);
-    expect(t.solicitacaoRow().dataset.fakeObservacao).toBe('APLICAR 1 AMPOLA IM AGORA - DICLOFENACO 75MG SOLUÇÃO INJETAVEL AMP. 3ML');
+    expect(t.solicitacaoRow().dataset.fakeObservacao).toBe('DICLOFENACO 75MG SOLUÇÃO INJETAVEL AMP. 3ML - APLICAR 1 AMPOLA IM AGORA');
     expect(document.querySelector('#idTextAreaDadosClinicos').value).toMatch(/^ADMINISTRAÇÃO DE MEDICAÇÃO: DICLOFENACO/);
     expect(document.querySelector('#PrescricaoMedicamento_Modal')).toBeNull();
     expect(fake.log.saves).toEqual([]);
@@ -116,9 +119,28 @@ describe('medication-admin: controlados e antimicrobianos (prescrição de Uso L
       expect(t.prescriptionRow().querySelector('input.usoLocal').checked).toBe(true);
       expect(t.prescriptionRow().querySelector('abbr.posologia').textContent).toMatch(/AGORA$/);
       expect(fake.log.saves).toEqual([]);
-      expect(t.result()).toMatch(/salve a Prescrição e depois a Solicitação/);
+      expect(t.result()).toMatch(/salve a Solicitação de Procedimentos e depois a Prescrição/);
     },
   );
+
+  it('prescreve ANTES do procedimento: alerta do SGHx aparece antes de qualquer tela preenchida', async () => {
+    const t = await setup({ patient: PATIENT });
+    await t.feature.run('c1');
+    expect(fake.log.conduta).toEqual(['Prescrição', 'Solicitação De Procedimentos']);
+  });
+
+  it('tipo de controle da tela diferente do texto fixo: erro que fica na tela', async () => {
+    const t = await setup({ patient: PATIENT, sghx: { controlTypes: { 3607: 1 } } });
+    await t.feature.run('c1');
+    expect(t.ui.errors().join(' ')).toMatch(/Tipo de controle na tela \(1\) diferente do texto fixo \(5\)/);
+  });
+
+  it('falha no procedimento depois da prescrição: diz que a Prescrição ficou preenchida', async () => {
+    const t = await setup({ patient: PATIENT, sghx: { searchRows: [] } });
+    await t.feature.run('c1');
+    expect(t.result()).toMatch(/Prescrição/);
+    expect(t.result()).toMatch(/não salve|saia sem salvar/i);
+  });
 
   it('mostra o motivo da prescrição no andamento', async () => {
     const t = await setup({ patient: PATIENT });
@@ -139,11 +161,18 @@ describe('medication-admin: falhas com mensagem clara', () => {
     expect(t.result()).toMatch(/Falhou/);
   });
 
-  it('aviso do SGHx na prescrição: erro na etapa da prescrição e a solicitação continua preenchida', async () => {
+  it('aviso do SGHx na prescrição: para antes de abrir a solicitação e avisa da linha incompleta', async () => {
     const t = await setup({ patient: PATIENT, sghx: { medWarning: 'já foi prescrito e consta pendente entrega!' } });
     await t.feature.run('c1');
     expect(t.ui.errors()[0]).toMatch(/prescrever com Uso Local.*pendente entrega/);
-    expect(t.solicitacaoRow()).not.toBeNull();
+    expect(document.querySelector('#SolicitacaoProcedimentos_Modal')).toBeNull();
+    expect(t.result()).toMatch(/Prescrição.*incomplet/);
+  });
+
+  it('não consegue ler a sessão: diz isso, em vez de só "falta o CID"', async () => {
+    const t = await setup({ brokenSession: true });
+    await t.feature.run('im');
+    expect(t.ui.errors().join(' ')).toMatch(/não consegui ler o CID da sessão/i);
   });
 
   it('ignora um segundo clique enquanto preenche', async () => {
@@ -182,10 +211,16 @@ describe('medication-admin: prescrição domiciliar de teste (#59)', () => {
 });
 
 describe('medication-admin: salvar automático (oculto, desligado por padrão)', () => {
-  it('ligado só por código: salva a prescrição e depois a solicitação', async () => {
+  it('ligado só por código: salva a solicitação (por cima) e depois a prescrição', async () => {
     const t = await setup({ patient: PATIENT, autoSave: true });
     await t.feature.run('c1');
-    expect(fake.log.saves).toEqual(['PrescricaoMedicamentoToolbar_Salvar', 'SolicitacaoProcedimentosToolbar_Salvar']);
+    expect(fake.log.saves).toEqual(['SolicitacaoProcedimentosToolbar_Salvar', 'PrescricaoMedicamentoToolbar_Salvar']);
+  });
+
+  it('não salva automático quando o tipo de controle diverge', async () => {
+    const t = await setup({ patient: PATIENT, autoSave: true, sghx: { controlTypes: { 3607: 1 } } });
+    await t.feature.run('c1');
+    expect(fake.log.saves).toEqual([]);
   });
 
   it('não salva automático quando faltou o CID', async () => {
