@@ -1,8 +1,10 @@
 // Dados do paciente (#16, F1): ao abrir a consulta, lê nome, nascimento/idade, sexo, Cartão SUS,
 // CID e entrada (mais mãe, endereço e telefones para outros sites), guarda SÓ na sessão do
-// atendimento (`ctx.session`, apagada ao voltar à fila) e mostra o resumo no painel.
+// atendimento (`ctx.session`, apagada ao voltar à fila) e mostra o resumo no painel. A entrada vem do
+// acolhimento mais recente do Histórico, pedido em segundo plano (entry-loader.js).
 // Somente leitura: não clica nem escreve na página. Nada vai ao console, ao disco nem à rede.
 import { SCREEN } from '../../core/screen/index.js';
+import { createEntryLoader } from './entry-loader.js';
 import { parsePatient } from './parse.js';
 import { renderSummary } from './summary.js';
 import { validatePatient } from './validate.js';
@@ -10,6 +12,7 @@ import { validatePatient } from './validate.js';
 const SESSION_KEY = 'paciente';
 /** O CID muda no campo (Knockout) sem evento de DOM confiável: reler a cada tanto. */
 export const POLL_MS = 1000;
+export { HISTORY_MAX_ATTEMPTS, HISTORY_RETRY_MS } from './entry-loader.js';
 const INPUT_EVENTS = ['change', 'input'];
 
 const STATUS_TEXT = Object.freeze({
@@ -30,6 +33,8 @@ export function createPatientDataFeature({ root = document, pollMs = POLL_MS } =
   let generation = 0;
   let lastSignature = null;
   let identityKey = null;
+  let loader = null;
+  let dirty = false;
   let view = Object.freeze({ status: 'waiting', patient: null });
   const listeners = new Set();
 
@@ -47,14 +52,17 @@ export function createPatientDataFeature({ root = document, pollMs = POLL_MS } =
     busy = true;
     const run = generation;
     try {
-      const patient = parsePatient(root);
-      if (validatePatient(patient).blocking) {
-        setView({ status: patient.name === null ? 'waiting' : 'invalid', patient: null });
+      const parsed = parsePatient(root);
+      if (validatePatient(parsed).blocking) {
+        setView({ status: parsed.name === null ? 'waiting' : 'invalid', patient: null });
         return;
       }
+      const key = `${parsed.userCode}:${parsed.attendanceNumber}`;
+      // Entrada: acolhimento do Histórico, pedido em segundo plano (não bloqueia a gravação do resto).
+      loader.ensure({ key, userCode: parsed.userCode, attendanceNumber: parsed.attendanceNumber });
+      const patient = Object.freeze({ ...parsed, entry: loader.entryFor(key) });
       const signature = JSON.stringify(patient);
       if (signature === lastSignature) return;
-      const key = `${patient.userCode}:${patient.attendanceNumber}`;
       // A 1ª leitura usa o atendimento aberto pelo ciclo de vida da sessão ao entrar na consulta.
       if (identityKey !== null && key !== identityKey) await ctx.session.start({ activate: hasFocus() });
       if (run !== generation) return;
@@ -69,7 +77,17 @@ export function createPatientDataFeature({ root = document, pollMs = POLL_MS } =
       setView({ status: 'error', patient: null });
     } finally {
       busy = false;
+      if (dirty) {
+        dirty = false;
+        refresh();
+      }
     }
+  }
+
+  /** O Histórico respondeu: relê já (ou assim que a leitura em andamento acabar). */
+  function requestRefresh() {
+    if (busy) dirty = true;
+    else refresh();
   }
 
   function start() {
@@ -86,6 +104,8 @@ export function createPatientDataFeature({ root = document, pollMs = POLL_MS } =
     timer = null;
     generation += 1;
     busy = false;
+    dirty = false;
+    loader.reset();
     lastSignature = null;
     identityKey = null;
     INPUT_EVENTS.forEach((type) => root.removeEventListener(type, refresh, true));
@@ -105,6 +125,7 @@ export function createPatientDataFeature({ root = document, pollMs = POLL_MS } =
     id: 'patient-data',
     async init(context) {
       ctx = context;
+      loader = createEntryLoader({ bridge: ctx.bridge, onChange: requestRefresh });
       ctx.ui.registerSection({ id: 'patient-data', title: 'Paciente', screens: [SCREEN.CONSULTA], render: renderSection });
       ctx.screen.subscribe(onScreen);
       onScreen();
