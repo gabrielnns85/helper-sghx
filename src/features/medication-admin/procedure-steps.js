@@ -16,6 +16,8 @@ import {
 const SOLICITACAO = '#SolicitacaoProcedimentos_Modal';
 const SEARCH_BUTTON = 'span.btn-pesquisar';
 const SEARCH_MODAL = '#modalPesquisaProcedimentoCompleto';
+const SEARCH_NAME = '#inputPesquisaProcedimentoCompleto';
+const SEARCH_RUN = '#PesquisaProcedimentoCompletoToolbar_Pesquisar';
 const SEARCH_ROWS = '#gridResultadoPesquisaProcedimentoCompleto tr[data-codtabelasus]';
 const SEARCH_SELECT = '#PesquisaProcedimentoCompletoToolbar_Selecionar';
 const SEARCH_EXIT = '#PesquisaProcedimentoCompletoToolbar_Sair';
@@ -30,7 +32,7 @@ const CID_DESCRIPTION = 'input[data-bind="value: DscCid"]';
 
 export const OBSERVATION_MAX = 1024;
 export const CLINICAL_NOTES_MIN = 20;
-/** A pesquisa carrega a lista inteira (~2 mil procedimentos) antes de mostrar as linhas. */
+/** A busca da pesquisa de procedimento vai ao servidor. */
 const SEARCH_TIMEOUT = 20_000;
 const CID_FORMAT = /^[A-Z][0-9A-Z]{2,3}$/;
 
@@ -44,13 +46,28 @@ const sameDescription = (a, b) => normalizeText(a).replace(/\.$/, '') === normal
 const rowDescription = (row) => row.cells[0]?.textContent ?? '';
 const canEdit = (row) => isVisible(row.querySelector(OBSERVATION_LINK));
 
-async function searchRows(root, timeout) {
+const matchesProcedure = (procedure) => (r) =>
+  r.dataset.codtabelasusoficial === procedure.sigtap && sameDescription(r.dataset.dsctabelasus, procedure.description);
+
+/**
+ * A grade da pesquisa abre vazia: escreve a descrição no "Nome do Procedimento" (busca por "contém") e clica
+ * em Pesquisar. Devolve a linha do procedimento, ou null se a busca não a trouxe dentro do tempo.
+ */
+async function searchProcedure(procedure, root, timeout) {
+  const name = root.querySelector(SEARCH_NAME);
+  if (!name) throw new DomHelperError('Campo "Nome do Procedimento" da pesquisa não encontrado');
+  await setFieldValue(name, procedure.description.replace(/\.$/, ''), { root });
+  root.querySelector(SEARCH_RUN)?.click();
   try {
-    await waitFor(() => root.querySelector(SEARCH_ROWS), { root, timeout: timeout ?? SEARCH_TIMEOUT, description: 'a lista de procedimentos' });
+    return await waitFor(() => [...root.querySelectorAll(SEARCH_ROWS)].find(matchesProcedure(procedure)), {
+      root,
+      timeout: timeout ?? SEARCH_TIMEOUT,
+      description: `o procedimento ${procedure.sigtap} na pesquisa`,
+    });
   } catch (err) {
-    if (!(err instanceof TimeoutError)) throw err;
+    if (err instanceof TimeoutError) return null;
+    throw err;
   }
-  return [...root.querySelectorAll(SEARCH_ROWS)];
 }
 
 /**
@@ -69,9 +86,7 @@ export async function addProcedure(procedure, { root = document, timeout } = {})
   const search = modal.querySelector(SEARCH_BUTTON);
   if (!search) throw new DomHelperError('Botão "Pesquisar Procedimentos" não encontrado');
   await clickAndWait(search, SEARCH_MODAL, { root, timeout });
-  const found = (await searchRows(root, timeout)).find(
-    (r) => r.dataset.codtabelasusoficial === procedure.sigtap && sameDescription(r.dataset.dsctabelasus, procedure.description),
-  );
+  const found = await searchProcedure(procedure, root, timeout);
   if (!found) {
     root.querySelector(SEARCH_EXIT)?.click();
     throw new DomHelperError(`Procedimento ${procedure.sigtap} (${procedure.description}) não encontrado na pesquisa do SGHx`);

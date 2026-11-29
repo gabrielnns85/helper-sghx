@@ -18,7 +18,7 @@ const POSOLOGY = Object.freeze({
   modal: '#PosologiaModal',
   text: '#Posologia_Descricao',
   save: '#PosologiaModalToolbar_Salvar', // só leva o texto para a linha
-  shown: 'abbr.posologiaExterno',
+  original: 'data-dsc-posologia-original-externo',
 });
 
 const JUSTIFICATION_MIN = 20;
