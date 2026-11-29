@@ -46,6 +46,7 @@ describe('parsePatient: identificação', () => {
         heartRate: 88,
         respiratoryRate: 18,
         oxygenSaturation: 97,
+        glucose: 95,
         weightKg: 22,
         heightM: 1.1,
       },
