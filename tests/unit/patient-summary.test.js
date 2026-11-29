@@ -105,3 +105,21 @@ describe('buildSummary', () => {
     expect(JSON.stringify(PATIENT)).toBe(before);
   });
 });
+
+describe('buildSummary: falha ao ler o Histórico', () => {
+  const sem = { ...PATIENT, entry: null };
+  const entryOf = (patient, options) => Object.fromEntries(buildSummary(patient, options).map((row) => [row.key, row])).entry.value;
+
+  it('entrada nula e sem falha: "—" (paciente sem acolhimento)', () => {
+    expect(entryOf(sem)).toBe('—');
+    expect(entryOf(sem, { entryFailed: false })).toBe('—');
+  });
+
+  it('entrada nula com falha da leitura: diz que não foi possível ler o Histórico', () => {
+    expect(entryOf(sem, { entryFailed: true })).toBe('não foi possível ler o Histórico');
+  });
+
+  it('com entrada, a falha não muda nada', () => {
+    expect(entryOf(PATIENT, { entryFailed: true })).toBe('29/11/2026 15:34');
+  });
+});

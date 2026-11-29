@@ -53,7 +53,13 @@ async function setup({ request = vi.fn().mockResolvedValue(ENTRIES), withBridge 
   const feature = createPatientDataFeature({ root: document, pollMs: POLL_MS });
   await feature.init({ session, screen, ui, ...(withBridge ? { bridge } : {}) });
   await vi.advanceTimersByTimeAsync(0);
-  return { session, screen, bridge, request, tick: (ms = POLL_MS) => vi.advanceTimersByTimeAsync(ms) };
+  const render = () => {
+    const el = document.createElement('div');
+    ui.sections[0].render(el, { screen: screen.current(), signal: new AbortController().signal });
+    return el;
+  };
+  const entryText = () => render().querySelector('[data-role=entry]')?.textContent ?? null;
+  return { session, screen, bridge, request, ui, render, entryText, tick: (ms = POLL_MS) => vi.advanceTimersByTimeAsync(ms) };
 }
 
 const lastSaved = (session) => session.set.mock.calls.at(-1)?.[1];
@@ -215,5 +221,58 @@ describe('patient-data: saindo da consulta', () => {
     t.screen.go('fila', 'consulta');
     await t.tick(POLL_MS * 2);
     expect(t.request).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('patient-data: falha do Histórico visível no painel', () => {
+  const FALHA = /não foi possível ler o Histórico/i;
+
+  it('esgotadas as tentativas com erro: o painel diz que não foi possível ler o Histórico', async () => {
+    const t = await setup({ request: vi.fn().mockRejectedValue(new Error('ponte fora do ar')) });
+    await t.tick(HISTORY_RETRY_MS * 3);
+    expect(t.entryText()).toMatch(FALHA);
+  });
+
+  it('enquanto ainda há tentativa a fazer, mostra "—" (não anuncia falha cedo demais)', async () => {
+    const t = await setup({ request: vi.fn().mockRejectedValue(new Error('falhou')) });
+    expect(t.entryText()).toBe('—');
+  });
+
+  it('sem nenhum acolhimento (resposta vazia) não é falha: continua "—"', async () => {
+    const t = await setup({ request: vi.fn().mockResolvedValue([]) });
+    await t.tick(HISTORY_RETRY_MS * 3);
+    expect(t.entryText()).toBe('—');
+  });
+
+  it('a 2ª tentativa que dá certo mostra a entrada, sem aviso de falha', async () => {
+    const request = vi.fn().mockRejectedValueOnce(new Error('falhou')).mockResolvedValue(ENTRIES);
+    const t = await setup({ request });
+    await t.tick(HISTORY_RETRY_MS + POLL_MS);
+    expect(t.entryText()).toBe('29/11/2026 15:34');
+  });
+
+  it('o sinal de falha não vai para a sessão: o objeto gravado é o mesmo de sempre', async () => {
+    const t = await setup({ request: vi.fn().mockRejectedValue(new Error('falhou')) });
+    await t.tick(HISTORY_RETRY_MS * 3);
+    expect(JSON.stringify(lastSaved(t.session))).not.toMatch(/Hist[óo]rico|failed|fail/i);
+    expect(Object.keys(lastSaved(t.session))).not.toContain('entryFailed');
+  });
+
+  it('troca de paciente: o aviso do paciente anterior não vale para o novo', async () => {
+    const request = vi.fn().mockRejectedValueOnce(new Error('a')).mockRejectedValueOnce(new Error('b')).mockImplementation(() => new Promise(() => {}));
+    const t = await setup({ request });
+    await t.tick(HISTORY_RETRY_MS * 3);
+    expect(t.entryText()).toMatch(FALHA);
+    patchPainel({ CodUsuario: 900002, NomUsuario: 'OUTRO PACIENTE SINTETICO' });
+    patchContainer({ NumAtendimento: 2002, Atendimento: { NumAtendimento: 2002, CodUsuario: 900002 } });
+    await t.tick(POLL_MS * 2);
+    expect(t.entryText()).toBe('—');
+  });
+
+  it('a falha não escreve no console', async () => {
+    const spies = ['log', 'info', 'warn', 'error', 'debug'].map((m) => vi.spyOn(console, m).mockImplementation(() => {}));
+    const t = await setup({ request: vi.fn().mockRejectedValue(new Error('falhou')) });
+    await t.tick(HISTORY_RETRY_MS * 3);
+    spies.forEach((spy) => expect(spy).not.toHaveBeenCalled());
   });
 });
