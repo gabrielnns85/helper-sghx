@@ -23,7 +23,15 @@ export function historyRange(now = new Date()) {
   return Object.freeze({ from: formatDate(new Date(now.getTime() - HISTORY_DAYS * DAY_MS)), to: formatDate(now) });
 }
 
-const isAcolhimento = (row) => row.dataset.codacaodestino === ACOLHIMENTO_ACTION || plain(row.textContent).includes('ACOLHIMENTO');
+/**
+ * O código de ação manda: com ele, só o 3 é acolhimento (um texto que cite "acolhimento" não reabilita
+ * outros códigos). Sem o atributo (ou vazio), vale o texto do procedimento.
+ */
+function isAcolhimento(row) {
+  const action = (row.dataset.codacaodestino ?? '').trim();
+  if (action !== '') return action === ACOLHIMENTO_ACTION;
+  return plain(row.textContent).includes('ACOLHIMENTO');
+}
 
 /**
  * Acolhimentos do HTML do Índice: `{ attendance, seq, dateTime: 'dd/mm/aaaa hh:mm:ss' }`.
@@ -58,7 +66,7 @@ const latest = (list) => list.reduce((best, entry) => (sortKey(entry.dateTime) >
 
 /**
  * Entrada do atendimento: o acolhimento mais recente do mesmo atendimento; sem ele, o mais recente da
- * lista. A lista vem da página (não confiável): o que não for válido é ignorado.
+ * lista (decisão do usuário: vale o acolhimento mais recente da janela, mesmo de outro atendimento). A lista vem da página (não confiável): o que não for válido é ignorado.
  * @returns {Readonly<{ date: string, time: string }> | null}
  */
 export function pickEntry(entries, attendanceNumber) {
