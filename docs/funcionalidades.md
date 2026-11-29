@@ -73,6 +73,14 @@ para ao sair da fila.
 Ao abrir a consulta, lê os dados do paciente da tela e guarda o objeto `paciente` só na sessão; o painel mostra o
 resumo. Leitura somente, sem opções nem liga/desliga. Detalhes, fontes e regras em [patient-data.md](patient-data.md).
 
+### Exemplo: administração de medicamentos (#19, `src/features/medication-admin`)
+
+Na consulta (ou na Sala de Observação), um botão por caso de teste abre a Solicitação de Procedimentos pelas
+Ferramentas do SOAP e preenche procedimento pela via, observação, dados clínicos e CID; para controlados e
+antimicrobianos, abre também a Prescrição e insere o medicamento com Uso Local. O painel mostra cada etapa e, na
+falha, um erro visível com a etapa e o motivo. O médico confere e salva cada tela. Detalhes em
+[medication-admin.md](medication-admin.md).
+
 ## 4. Segurança do paciente
 
 - **Nunca salvar no prontuário sem confirmação do médico.** Nenhuma configuração pode dispensar isso: o botão

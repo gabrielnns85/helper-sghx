@@ -82,6 +82,20 @@ await confirmDialog({ text: /sair sem salvar/, button: 'Sim' });
 com "salvar", "gravar", "assinar", "alta" ou "liberado" (exceto "sair sem salvar").
 Use `allowSave: true` só quando o médico já confirmou a gravação no painel.
 
+### Esperar um resultado ou um aviso do SGHx
+
+```js
+import { openDialogElements, waitUnlessDialog } from '../core/dom/index.js';
+
+const before = openDialogElements();
+botao.click();
+const linha = await waitUnlessDialog(() => grade.lastElementChild, { before, description: 'linha nova' });
+```
+
+Resolve quando a condição fica verdadeira. Se um pop-up **novo** aparecer antes (alergia, item pendente de entrega,
+linha incompleta…), lança `SghxDialogError` (`O SGHx avisou: "…"`, com `err.dialog`) e **deixa o pop-up aberto**
+para o médico ler.
+
 ### Fechar sozinho avisos ignoráveis
 
 ```js
