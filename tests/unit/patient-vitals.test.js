@@ -53,17 +53,20 @@ describe('readVitals: conversões', () => {
     expect(Object.isFrozen(vitals.bloodPressure)).toBe(true);
   });
 
+  // Peso: precisão da tela (até 3 casas), SEM arredondar; o painel é que mostra com 1 casa.
   it.each([
     ['22,000', 22],
     ['7,5', 7.5],
-    ['70,250', 70.3],
-    ['7,55', 7.6],
-    ['12,34', 12.3],
-    ['1,005', 1],
-    ['1,05', 1.1],
+    ['70,250', 70.25],
+    ['7,55', 7.55],
+    ['12,34', 12.34],
+    ['1,005', 1.005],
+    ['1,05', 1.05],
+    ['3,455', 3.455],
+    ['0,850', 0.85],
     ['22.5', 22.5],
     [' 22,000 ', 22],
-  ])('peso "%s" vira %s kg', (raw, expected) => {
+  ])('peso "%s" vira %s kg (valor bruto, sem arredondar)', (raw, expected) => {
     loadPatientFixture();
     setVital('Peso (Kg)', raw);
     expect(read().weightKg).toBe(expected);
@@ -93,22 +96,38 @@ describe('readVitals: conversões', () => {
     expect(read().temperature).toBe(expected);
   });
 
-  it('peso e temperatura arredondam antes da faixa; fora da faixa vira null', () => {
+  it('peso: a faixa (0,2–500 kg) vale sobre o valor bruto, sem arredondar', () => {
     loadPatientFixture();
-    setVital('Peso (Kg)', '0,149');
-    setVital('Temp. (ºC)', '24,94');
-    expect(read().weightKg).toBeNull();
-    expect(read().temperature).toBeNull();
-    setVital('Peso (Kg)', '0,150');
-    setVital('Temp. (ºC)', '24,95');
-    expect(read().weightKg).toBe(0.2);
-    expect(read().temperature).toBe(25);
+    const peso = (raw) => {
+      setVital('Peso (Kg)', raw);
+      return read().weightKg;
+    };
+    expect(peso('0,149')).toBeNull();
+    expect(peso('0,150')).toBeNull(); // bruto abaixo de 0,2: arredondar para 0,2 não o salva
+    expect(peso('0,200')).toBe(0.2);
+    expect(peso('500,000')).toBe(500);
+    expect(peso('500,001')).toBeNull();
   });
 
-  it('só peso e temperatura arredondam: altura e glicemia mantêm a precisão', () => {
+  it('temperatura: a faixa (25–45 °C) vale sobre o valor bruto e só então arredonda', () => {
     loadPatientFixture();
+    const temp = (raw) => {
+      setVital('Temp. (ºC)', raw);
+      return read().temperature;
+    };
+    expect(temp('24,94')).toBeNull();
+    expect(temp('24,95')).toBeNull(); // bruto abaixo de 25
+    expect(temp('25')).toBe(25);
+    expect(temp('44,96')).toBe(45); // bruto dentro da faixa, arredondado depois
+    expect(temp('45,04')).toBeNull();
+  });
+
+  it('só a temperatura arredonda: peso, altura e glicemia mantêm a precisão da tela', () => {
+    loadPatientFixture();
+    setVital('Peso (Kg)', '3,455');
     setVital('Altura (m)', '1,234');
     setVital('Glicemia Capilar (mg/dL)', '95,55');
+    expect(read().weightKg).toBe(3.455);
     expect(read().heightM).toBe(1.234);
     expect(read().glucose).toBe(95.55);
   });
