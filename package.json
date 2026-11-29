@@ -11,7 +11,8 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs --watch",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "chrome": "node scripts/chrome.mjs"
   },
   "devDependencies": {
     "@puppeteer/browsers": "^3.3.0",
