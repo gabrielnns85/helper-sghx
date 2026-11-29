@@ -1,7 +1,8 @@
 // Entrada do paciente (#16): vem SEMPRE do acolhimento mais recente do Histórico, pedido em segundo plano
 // pela ponte (`fetchHistoryIndex`, src/core/bridge-handlers.js). Um pedido por identidade (paciente +
 // atendimento); falha ou falta de acolhimento deixam a entrada null e tentam de novo depois de um tempo,
-// no máximo HISTORY_MAX_ATTEMPTS vezes. Nada de console: a falha só significa "sem entrada".
+// no máximo HISTORY_MAX_ATTEMPTS vezes. Nada de console: esgotadas as tentativas com ERRO, `failedFor`
+// avisa o painel (diferente de "sem acolhimento", que é só entrada vazia). Esse aviso não vai para a sessão.
 import { pickEntry } from '../../core/history.js';
 
 export const HISTORY_RETRY_MS = 5000;
@@ -19,21 +20,22 @@ export function createEntryLoader({ bridge, onChange }) {
   async function load(key, userCode, attendanceNumber) {
     const run = generation;
     let entry = null;
+    let failed = false;
     try {
       entry = pickEntry(await bridge.request('fetchHistoryIndex', { codUsuario: userCode }), attendanceNumber);
     } catch {
-      entry = null; // sem entrada; a próxima tentativa vem depois do intervalo
+      failed = true; // sem entrada; a próxima tentativa vem depois do intervalo
     }
     if (!isCurrent(run, key)) return;
-    state = { ...state, inFlight: false, entry, finishedAt: Date.now() };
-    if (entry !== null) onChange();
+    state = { ...state, inFlight: false, entry, failed, finishedAt: Date.now() };
+    if (entry !== null || (failed && state.attempts >= HISTORY_MAX_ATTEMPTS)) onChange();
   }
 
   return {
     /** Pede o Histórico se ainda for preciso para esta identidade (não bloqueia). */
     ensure({ key, userCode, attendanceNumber }) {
       if (!bridge || !Number.isInteger(userCode) || userCode <= 0) return;
-      if (state?.key !== key) state = { key, attempts: 0, finishedAt: 0, inFlight: false, entry: null };
+      if (state?.key !== key) state = { key, attempts: 0, finishedAt: 0, inFlight: false, entry: null, failed: false };
       if (state.inFlight || state.entry !== null || state.attempts >= HISTORY_MAX_ATTEMPTS) return;
       if (state.attempts > 0 && Date.now() - state.finishedAt < HISTORY_RETRY_MS) return;
       state = { ...state, attempts: state.attempts + 1, inFlight: true };
@@ -43,6 +45,11 @@ export function createEntryLoader({ bridge, onChange }) {
     /** Entrada desta identidade, ou null (ainda não chegou, falhou ou não há acolhimento). */
     entryFor(key) {
       return state?.key === key ? state.entry : null;
+    },
+
+    /** Esgotou as tentativas e todas deram erro: o painel avisa (sem acolhimento não conta como falha). */
+    failedFor(key) {
+      return state?.key === key && !state.inFlight && state.entry === null && state.failed && state.attempts >= HISTORY_MAX_ATTEMPTS;
     },
 
     /** Esquece tudo (saiu da consulta): respostas atrasadas são ignoradas. */

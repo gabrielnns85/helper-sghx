@@ -6,6 +6,7 @@ import { ROUNDED_DECIMALS, roundTo } from './vitals.js';
 const SEX_LABEL = Object.freeze({ M: 'Masculino', F: 'Feminino' });
 const EMPTY = '—';
 const CID_PENDING = 'ainda não informado';
+const ENTRY_UNREADABLE = 'não foi possível ler o Histórico';
 
 const ageAndBirth = ({ ageText, age, birthDate }) => {
   const agePart = ageText ?? (age === null || age === undefined ? null : `${age} anos`);
@@ -23,14 +24,19 @@ const cidText = (cid) => {
   return [cid.code, cid.description].filter(Boolean).join(' – ') || CID_PENDING;
 };
 
-const entryText = (entry) => (entry ? [entry.date, entry.time].filter(Boolean).join(' ') : EMPTY);
+/** Sem entrada: "—" (sem acolhimento) ou o aviso, se a leitura do Histórico falhou. */
+const entryText = (entry, entryFailed) => {
+  if (entry) return [entry.date, entry.time].filter(Boolean).join(' ');
+  return entryFailed ? ENTRY_UNREADABLE : EMPTY;
+};
 
 /**
  * Linhas do resumo, na ordem em que aparecem.
  * @param {object} patient resultado de parsePatient
+ * @param {{ entryFailed?: boolean }} [options] a leitura da entrada no Histórico falhou (não vai para a sessão)
  * @returns {ReadonlyArray<Readonly<{ key: string, label: string, value: string }>>}
  */
-export function buildSummary(patient) {
+export function buildSummary(patient, { entryFailed = false } = {}) {
   const row = (key, label, value) => Object.freeze({ key, label, value });
   return Object.freeze([
     row('name', 'Nome', patient.name ?? EMPTY),
@@ -39,16 +45,16 @@ export function buildSummary(patient) {
     row('weight', 'Peso', weightText(patient.vitals)),
     row('susCard', 'Cartão SUS', patient.susCard ?? EMPTY),
     row('cid', 'CID', cidText(patient.cid)),
-    row('entry', 'Entrada', entryText(patient.entry)),
+    row('entry', 'Entrada', entryText(patient.entry, entryFailed)),
   ]);
 }
 
 /**
  * Desenha o resumo (ou a mensagem, sem paciente) dentro de `el`.
  * @param {HTMLElement} el
- * @param {{ patient: object | null, message?: string }} view
+ * @param {{ patient: object | null, message?: string, entryFailed?: boolean }} view
  */
-export function renderSummary(el, { patient, message }) {
+export function renderSummary(el, { patient, message, entryFailed = false }) {
   const doc = el.ownerDocument;
   el.replaceChildren();
   if (!patient) {
@@ -59,7 +65,7 @@ export function renderSummary(el, { patient, message }) {
     return;
   }
   const list = doc.createElement('dl');
-  for (const { key, label, value } of buildSummary(patient)) {
+  for (const { key, label, value } of buildSummary(patient, { entryFailed })) {
     const term = doc.createElement('dt');
     term.textContent = label;
     const detail = doc.createElement('dd');
