@@ -105,5 +105,6 @@ describe('HOME_PRESCRIPTION_TEST: prescrição domiciliar de teste (#59)', () =>
   it('é um item externo (sem código) por via oral', () => {
     expect(HOME_PRESCRIPTION_TEST.medication).toMatchObject({ code: null, route: 'VO' });
     expect(HOME_PRESCRIPTION_TEST.label).toMatch(/domiciliar/i);
+    expect(HOME_PRESCRIPTION_TEST.medication.dosage).toMatch(/POR ATÉ 3 DIAS/);
   });
 });

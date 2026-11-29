@@ -92,6 +92,27 @@ describe('addLocalUseItem: Farmácia Básica com Uso Local', () => {
     await expect(addLocalUseItem(HALOPERIDOL, { bridge: fake.bridge, ...FAST })).rejects.toThrow(/são obrigatórios/);
   });
 
+  it('confere o medicamento exibido: outro nome na tela → erro', async () => {
+    fake = installFakeSghx({ displayed: { 3607: 'HALOPERIDOL DECANOATO 50MG/ML' } });
+    await openPrescription();
+    await expect(addLocalUseItem(HALOPERIDOL, { bridge: fake.bridge, ...FAST }))
+      .rejects.toThrow(/Medicamento na tela \("HALOPERIDOL DECANOATO 50MG\/ML"\) diferente do pedido/);
+  });
+
+  it('não duplica: medicamento já na grade da Farmácia Básica → erro e nenhuma linha nova', async () => {
+    fake = installFakeSghx();
+    await openPrescription();
+    await addLocalUseItem(HALOPERIDOL, { bridge: fake.bridge, ...FAST });
+    await expect(addLocalUseItem(HALOPERIDOL, { bridge: fake.bridge, ...FAST })).rejects.toThrow(/já está na Prescrição/);
+    expect(document.querySelectorAll('#PrescricaoMedicamento_GridFarmaciaBasica tr')).toHaveLength(1);
+  });
+
+  it('quantidade recusada pela máscara: erro, não segue como se estivesse preenchida', async () => {
+    fake = installFakeSghx({ rejectQuantity: true });
+    await openPrescription();
+    await expect(addLocalUseItem(HALOPERIDOL, { bridge: fake.bridge, ...FAST })).rejects.toThrow(/Qtd/);
+  });
+
   it('medicamento sem código não vai para a Farmácia Básica', async () => {
     fake = installFakeSghx();
     await openPrescription();
@@ -126,6 +147,20 @@ describe('addExternalItem: medicamento externo (prescrição domiciliar)', () =>
     expect(row.getAttribute('data-dsc-posologia-original-externo')).toBe('TOMAR 1 COMPRIMIDO DE 6/6 HORAS SE DOR OU FEBRE');
     expect(row.querySelector('abbr.posologiaExterno').textContent).toMatch(/\.\.\.$/); // a tela abrevia
     expect(fake.log.saves).toEqual([]);
+  });
+
+  it('justificativa que abre ao escolher o medicamento também para o preenchimento', async () => {
+    fake = installFakeSghx({ justificationOnChoose: true });
+    await openPrescription();
+    await expect(addExternalItem(DIPIRONA_CASA, { bridge: fake.bridge, ...FAST })).rejects.toThrow(/justificativa/i);
+    expect(document.querySelector('#PosologiaModal')).toBeNull();
+  });
+
+  it('não duplica o externo já na grade', async () => {
+    fake = installFakeSghx();
+    await openPrescription();
+    await addExternalItem(DIPIRONA_CASA, { bridge: fake.bridge, ...FAST });
+    await expect(addExternalItem(DIPIRONA_CASA, { bridge: fake.bridge, ...FAST })).rejects.toThrow(/já está na Prescrição/);
   });
 
   it('justificativa do externo aberta: para e pede ao médico (menos de 20 caracteres esvazia a grade)', async () => {

@@ -21,9 +21,9 @@ describe('needsPrescription: controlados e antimicrobianos exigem prescrição d
     expect(needsPrescription('1')).toEqual({ required: false, reason: null });
   });
 
-  it('tipo desconhecido não exige, mas fica marcado como desconhecido', () => {
-    expect(needsPrescription(3)).toEqual({ required: false, reason: null, unknown: true });
-    expect(needsPrescription('abc')).toEqual({ required: false, reason: null, unknown: true });
+  it('tipo desconhecido falha fechado: erro, nunca "não exige"', () => {
+    expect(() => needsPrescription(3)).toThrow(/Tipo de controle "3" desconhecido/);
+    expect(() => needsPrescription('abc')).toThrow(/desconhecido/);
   });
 });
 

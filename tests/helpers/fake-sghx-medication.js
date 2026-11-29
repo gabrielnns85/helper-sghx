@@ -169,6 +169,10 @@ const justificativaModal = () => modal('JustificativaFarmaciaExternaModal', 'Jus
  * @param {boolean} [opts.externalJustification] Inserir externo abre a justificativa
  * @param {Array} [opts.searchRows=SEARCH_ROWS]
  * @param {number} [opts.ignoredInserts=0] cliques no Inserir ignorados (prescrição ainda carregando, como no SGHx)
+ * @param {Record<number, number>} [opts.controlTypes] IndTipoControle da tela por código (diverge do catálogo)
+ * @param {Record<number, string>} [opts.displayed] nome exibido no combo por código (simula outro medicamento)
+ * @param {boolean} [opts.justificationOnChoose] a justificativa do externo abre ao escolher o medicamento
+ * @param {boolean} [opts.rejectQuantity] a máscara da quantidade apaga o valor
  */
 export function installFakeSghx(opts = {}) {
   const {
@@ -176,6 +180,7 @@ export function installFakeSghx(opts = {}) {
     externalJustification = false, searchRows = SEARCH_ROWS,
   } = opts;
   let ignoredInserts = opts.ignoredInserts ?? 0;
+  const { controlTypes = {}, displayed = {}, justificationOnChoose = false, rejectQuantity = false } = opts;
   document.body.innerHTML = consultaHtml({ leito });
   const content = document.querySelector('.content');
   const dx = installFakeDevExtreme(window);
@@ -221,7 +226,11 @@ export function installFakeSghx(opts = {}) {
         grid.appendChild(procedureRow(tr.dataset.dsctabelasus, tr.dataset.codtabelasus));
       }
     },
-    observacao() { append(observationModal()); },
+    observacao() {
+      // Como no SGHx: a observação abre com o texto que a linha já tem.
+      const box = append(observationModal());
+      box.querySelector('textarea').value = selectedRow.dataset.fakeObservacao ?? '';
+    },
     salvarObservacao() {
       const text = byId('ObservacaoProcedimentoModal').querySelector('textarea').value;
       selectedRow.dataset.fakeObservacao = text;
@@ -308,6 +317,10 @@ export function installFakeSghx(opts = {}) {
     }
   };
   document.addEventListener('change', onChange);
+  const onQuantity = (ev) => {
+    if (rejectQuantity && ev.target.matches?.('input.quantidade, input.quantidadeExterno')) ev.target.value = '';
+  };
+  document.addEventListener('blur', onQuantity, true);
 
   /** Ponte falsa: grava no dxSelectBox e reage como a página (vias, tipo de controle, avisos). */
   const bridge = {
@@ -324,11 +337,14 @@ export function installFakeSghx(opts = {}) {
         const med = BASIC_PHARMACY[payload.value];
         if (!med) throw new Error(`Opção "${payload.value}" não existe em ".comboMedicamento"`);
         inst.option('value', payload.value);
-        row.setAttribute('data-indtipocontrole', String(med.ctl));
+        row.querySelector('.comboMedicamento input[type=text]').value = displayed[payload.value] ?? med.dsc;
+        row.setAttribute('data-indtipocontrole', String(controlTypes[payload.value] ?? med.ctl));
         row.querySelector('select.comboViaAdm').innerHTML = viaOptions();
         if (medWarning) addDialog({ title: 'Aviso!', message: medWarning, error: true });
       } else {
         inst.option('value', payload.value);
+        row.querySelector('.comboMedicamento input[type=text]').value = String(payload.value).toUpperCase();
+        if (justificationOnChoose) content.appendChild(justificativaModal());
       }
       return { strategy: 'devextreme' };
     },
@@ -340,6 +356,7 @@ export function installFakeSghx(opts = {}) {
     uninstall() {
       document.removeEventListener('click', onClick);
       document.removeEventListener('change', onChange);
+      document.removeEventListener('blur', onQuantity, true);
       dx.uninstall();
       document.body.innerHTML = '';
     },
