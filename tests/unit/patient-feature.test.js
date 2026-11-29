@@ -47,12 +47,14 @@ function fakeSession() {
   };
 }
 
-async function setup({ stack = ['fila', 'consulta'], fixture = {}, session = fakeSession() } = {}) {
+const ENTRADAS = [{ attendance: 1001, seq: 1, dateTime: '29/11/2026 15:34:10' }];
+
+async function setup({ stack = ['fila', 'consulta'], fixture = {}, session = fakeSession(), bridge } = {}) {
   loadPatientFixture(fixture);
   const screen = fakeScreen(...stack);
   const ui = fakeUi();
   const feature = createPatientDataFeature({ root: document, pollMs: POLL_MS });
-  await feature.init({ session, screen, ui });
+  await feature.init({ session, screen, ui, bridge });
   await vi.advanceTimersByTimeAsync(0);
   const el = document.createElement('div');
   const controller = new AbortController();
@@ -215,8 +217,8 @@ describe('patient-data: dados inválidos e falhas', () => {
 });
 
 describe('patient-data: resumo no painel', () => {
-  it('mostra nome, idade/nascimento, sexo, SUS, CID e entrada', async () => {
-    const t = await setup();
+  it('mostra nome, idade/nascimento, sexo, SUS, CID e entrada (do acolhimento no Histórico)', async () => {
+    const t = await setup({ bridge: { request: vi.fn().mockResolvedValue(ENTRADAS) } });
     t.render();
     const text = t.el.textContent;
     for (const part of ['PACIENTE SINTETICO', '36 anos', '17/05/1990', 'Masculino', '700000000000001', 'DESCRICAO TESTE', '29/11/2026 15:34']) {
