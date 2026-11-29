@@ -1,8 +1,8 @@
 // Medicamento externo, "não pertencente à Farmácia Básica" (skill sghx, MAPA.md §4.6; issue #59): prescrição
 // domiciliar, sem estoque. O combo aceita texto livre e a posologia é um campo de texto simples.
-import { DomHelperError, isVisible, setFieldValue } from '../dom/index.js';
+import { DomHelperError, isVisible, requireElement, setFieldValue } from '../dom/index.js';
 import { ROUTES } from './routes.js';
-import { chooseMedication, fillPosology, insertRow, prescriptionModal, required } from './rows.js';
+import { assertNotListed, chooseMedication, fillPosology, insertRow, prescriptionModal, setQuantity } from './rows.js';
 
 const EXTERNAL = Object.freeze({
   tab: '#TabPrescricaoMedicamento_2',
@@ -23,6 +23,15 @@ const POSOLOGY = Object.freeze({
 
 const JUSTIFICATION_MIN = 20;
 
+/** O SGHx pode pedir a justificativa do externo ao inserir ou ao escolher o medicamento: aí para. */
+function assertNoJustification(root) {
+  if ([...root.querySelectorAll(EXTERNAL.justification)].some(isVisible)) {
+    throw new DomHelperError(
+      `O SGHx pediu a justificativa do medicamento externo: escreva-a (mínimo de ${JUSTIFICATION_MIN} caracteres) e rode de novo`,
+    );
+  }
+}
+
 /**
  * Insere o medicamento na aba externo: nome em texto livre, via, quantidade e posologia. Não salva.
  * Se o SGHx pedir a justificativa do externo, para e deixa para o médico: com menos de 20 caracteres
@@ -38,15 +47,14 @@ export async function addExternalItem(medication, { bridge, root = document, tim
 
   const modal = prescriptionModal(root);
   modal.querySelector(EXTERNAL.tab)?.click();
+  assertNotListed(modal, EXTERNAL.grid, medication.name);
   const row = await insertRow(modal, { insert: EXTERNAL.insert, grid: EXTERNAL.grid, root, timeout });
-  if ([...root.querySelectorAll(EXTERNAL.justification)].some(isVisible)) {
-    throw new DomHelperError(
-      `O SGHx pediu a justificativa do medicamento externo: escreva-a (mínimo de ${JUSTIFICATION_MIN} caracteres) e rode de novo`,
-    );
-  }
-  await chooseMedication(row, medication.name, { bridge, root, timeout, ready: () => true });
-  await setFieldValue(required(row, EXTERNAL.via, 'Via Adm.'), route.viaLabel, { root });
-  await setFieldValue(required(row, EXTERNAL.quantity, 'Qtd.'), String(medication.quantity), { root, verify: false });
+  assertNoJustification(root);
+  await chooseMedication(row, medication.name, medication.name, { bridge, root, timeout, ready: () => true });
+  assertNoJustification(root);
+  await setFieldValue(requireElement(row, EXTERNAL.via, 'Via Adm.'), route.viaLabel, { root });
+  await setQuantity(row, EXTERNAL.quantity, medication.quantity, { root });
   await fillPosology(row, POSOLOGY, medication.dosage, { root, timeout });
+  assertNoJustification(root);
   return { row };
 }

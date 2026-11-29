@@ -100,4 +100,4 @@ export const TEST_MEDICATIONS = Object.freeze([
 
 /** Prescrição domiciliar de teste (#59): medicamento externo, sem estoque. */
 export const HOME_PRESCRIPTION_TEST = testCase('domiciliar', 'Prescrição domiciliar (teste)',
-  '- | DIPIRONA 500MG COMPRIMIDO | VO | 10 | TOMAR 1 COMPRIMIDO DE 6/6 HORAS SE DOR OU FEBRE | ');
+  '- | DIPIRONA 500MG COMPRIMIDO | VO | 10 | TOMAR 1 COMPRIMIDO DE 6/6 HORAS SE DOR OU FEBRE, POR ATÉ 3 DIAS | ');
