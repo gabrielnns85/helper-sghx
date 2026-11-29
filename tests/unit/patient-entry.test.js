@@ -6,6 +6,7 @@ import {
   HISTORY_MAX_ATTEMPTS,
   HISTORY_RETRY_MS,
 } from '../../src/features/patient-data/index.js';
+import { HISTORY_TIMEOUT_MS } from '../../src/core/history.js';
 import { SCREEN } from '../../src/core/screen/index.js';
 
 /*
@@ -78,7 +79,13 @@ describe('patient-data: entrada pelo Histórico', () => {
   it('ao abrir a consulta pede o Índice do paciente em segundo plano, uma vez', async () => {
     const t = await setup();
     expect(t.request).toHaveBeenCalledTimes(1);
-    expect(t.request).toHaveBeenCalledWith('fetchHistoryIndex', { codUsuario: 782657 });
+    expect(t.request).toHaveBeenCalledWith('fetchHistoryIndex', { codUsuario: 782657 }, expect.any(Object));
+  });
+
+  it('o pedido do Histórico espera pelo menos os 10 s do handler (o cliente da ponte espera só 1 s)', async () => {
+    const t = await setup();
+    const options = t.request.mock.calls[0][2];
+    expect(options.timeoutMs).toBeGreaterThanOrEqual(HISTORY_TIMEOUT_MS);
   });
 
   it('grava na sessão o acolhimento mais recente do mesmo atendimento como entry { date, time }', async () => {

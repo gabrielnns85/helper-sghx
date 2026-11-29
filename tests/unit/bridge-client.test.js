@@ -77,4 +77,43 @@ describe('bridge-client (mundo isolado)', () => {
     await vi.advanceTimersByTimeAsync(300);
     await assertion;
   });
+
+  it('timeout por requisição vale no lugar do padrão do cliente (pedido lento não expira cedo)', async () => {
+    vi.useFakeTimers();
+    const win = fakeWindow();
+    let outcome = 'pendente';
+    createBridgeClient(win, { timeoutMs: 300 })
+      .request('lento', null, { timeoutMs: 5000 })
+      .then(() => { outcome = 'ok'; }, () => { outcome = 'expirou'; });
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(outcome).toBe('pendente');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(outcome).toBe('expirou');
+  });
+
+  it('a mensagem de tempo esgotado informa o tempo da requisição', async () => {
+    vi.useFakeTimers();
+    const p = createBridgeClient(fakeWindow(), { timeoutMs: 300 }).request('lento', null, { timeoutMs: 800 });
+    const assertion = expect(p).rejects.toThrow(/800 ms/);
+    await vi.advanceTimersByTimeAsync(800);
+    await assertion;
+  });
+
+  it('sem opção por requisição, segue o timeout do cliente', async () => {
+    vi.useFakeTimers();
+    const p = createBridgeClient(fakeWindow(), { timeoutMs: 300 }).request('x', null, {});
+    const assertion = expect(p).rejects.toThrow(/300 ms/);
+    await vi.advanceTimersByTimeAsync(300);
+    await assertion;
+  });
+
+  it('timeout por requisição inválido (0, negativo, texto) é ignorado: vale o do cliente', async () => {
+    vi.useFakeTimers();
+    for (const timeoutMs of [0, -5, 'x', NaN]) {
+      const p = createBridgeClient(fakeWindow(), { timeoutMs: 300 }).request('x', null, { timeoutMs });
+      const assertion = expect(p).rejects.toThrow(/300 ms/);
+      await vi.advanceTimersByTimeAsync(300);
+      await assertion;
+    }
+  });
 });

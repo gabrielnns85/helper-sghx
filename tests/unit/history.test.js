@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ACOLHIMENTO, MEDICACAO, MEDICO, indexHtml, indexRow } from '../helpers/history-index.js';
-import { historyRange, parseAcolhimentoEntries, pickEntry } from '../../src/core/history.js';
+import { HISTORY_TIMEOUT_MS, historyRange, parseAcolhimentoEntries, pickEntry } from '../../src/core/history.js';
 
 /*
  * Índice do Histórico (skill sghx, MAPA.md §16): `parseAcolhimentoEntries(html)` lê as linhas soltas e
@@ -111,5 +111,11 @@ describe('historyRange', () => {
 
   it('atravessa virada de mês e de ano', () => {
     expect(historyRange(new Date(2027, 0, 10, 8))).toEqual({ from: '11/12/2026', to: '10/01/2027' });
+  });
+});
+
+describe('HISTORY_TIMEOUT_MS', () => {
+  it('é o tempo que o handler da ponte espera pelo Histórico: 10 s', () => {
+    expect(HISTORY_TIMEOUT_MS).toBe(10_000);
   });
 });

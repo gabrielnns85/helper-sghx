@@ -68,6 +68,23 @@ describe('bridge: fetchHistoryIndex', () => {
     await expect(createPageHandlers(win).fetchHistoryIndex({ codUsuario: 1 })).rejects.toThrow('quebrou');
   });
 
+  it('se o ajax lançar na hora, não deixa o timer de 10 s pendente', async () => {
+    const win = { ajax: () => { throw new Error('quebrou'); }, getGlobalUrl: (p) => p };
+    await expect(createPageHandlers(win).fetchHistoryIndex({ codUsuario: 1 })).rejects.toThrow('quebrou');
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('se o getGlobalUrl lançar na hora, também não deixa timer', async () => {
+    const win = { ajax: vi.fn(), getGlobalUrl: () => { throw new Error('sem url'); } };
+    await expect(createPageHandlers(win).fetchHistoryIndex({ codUsuario: 1 })).rejects.toThrow('sem url');
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('resposta a tempo limpa o timer', async () => {
+    await createPageHandlers(fakeWin()).fetchHistoryIndex({ codUsuario: 1 });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('rejeita por tempo (10 s) se a página nunca responder', async () => {
     const win = { ajax: vi.fn(), getGlobalUrl: (p) => p };
     const promise = createPageHandlers(win).fetchHistoryIndex({ codUsuario: 1 });
