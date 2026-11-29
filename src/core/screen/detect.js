@@ -7,7 +7,7 @@ const DIALOG_MESSAGE = '.bootstrap-dialog-message';
 const MODAL_TITLE = '.title3';
 
 /**
- * @typedef {'login' | 'fila' | 'consulta' | 'prescricao' | 'solicitacao-procedimento' | 'atestado' | 'unknown'} ScreenId
+ * @typedef {'login' | 'fila' | 'consulta' | 'leito-observacao' | 'prescricao' | 'solicitacao-procedimento' | 'atestado' | 'unknown'} ScreenId
  * @typedef {Readonly<{ id: ScreenId, stack: ReadonlyArray<ScreenId> }>} Screen
  */
 

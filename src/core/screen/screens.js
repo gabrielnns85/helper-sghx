@@ -1,12 +1,13 @@
 /**
  * Telas do SGHx que a extensão reconhece. A referência dos seletores é a skill
  * `sghx` (referencia/MAPA.md): §1 login, §2 fila, §3 consulta, §4.3 solicitação
- * de procedimentos, §4.6 prescrição, §4.8 atestado.
+ * de procedimentos, §4.6 prescrição, §4.8 atestado, §18 Sala de Observação.
  */
 export const SCREEN = Object.freeze({
   LOGIN: 'login',
   FILA: 'fila',
   CONSULTA: 'consulta',
+  LEITO_OBSERVACAO: 'leito-observacao',
   PRESCRICAO: 'prescricao',
   SOLICITACAO_PROCEDIMENTO: 'solicitacao-procedimento',
   ATESTADO: 'atestado',
@@ -39,6 +40,9 @@ export const MODAL_RULES = Object.freeze([
       '#trocarSenhaUsuario, #esqueciMinhaSenha, #termoUsoSistema, #comboEstabelecimento',
   },
   { id: SCREEN.CONSULTA, selector: '#Consulta_Modal' },
+  // Sala de Observação: tem as mesmas Ferramentas do SOAP da consulta (#19), mas não abre o atendimento
+  // na sessão (a consulta PA continua sendo a referência do paciente; ver #65).
+  { id: SCREEN.LEITO_OBSERVACAO, selector: '#LeitoObservacao_Modal' },
   {
     id: SCREEN.PRESCRICAO,
     selector: '#PrescricaoMedicamento_Modal, #PosologiaMedicamentoModal, #PosologiaModal, #JustificativaFarmaciaExternaModal',
