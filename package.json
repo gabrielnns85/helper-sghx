@@ -14,6 +14,7 @@
     "test:watch": "vitest"
   },
   "devDependencies": {
+    "@puppeteer/browsers": "^3.3.0",
     "esbuild": "^0.28.2",
     "fflate": "^0.8.3",
     "jquery": "^4.1.0",

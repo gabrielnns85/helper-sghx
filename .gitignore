@@ -17,3 +17,7 @@ samples/real/
 
 # Configuração pessoal do Claude Code
 .claude/settings.local.json
+
+# Chrome for Testing: perfil de teste por worktree (npm run chrome).
+# Guarda cookies e sessão do SGHx — nunca versionar.
+.chrome/
