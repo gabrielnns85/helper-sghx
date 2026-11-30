@@ -6,8 +6,8 @@ import { join, basename } from 'node:path';
 import { unzipSync, strFromU8 } from 'fflate';
 import { build } from '../../scripts/build.mjs';
 
-const SCRIPTS = ['background.js', 'content.js', 'page-bridge.js', 'sites/external.js', 'options/options.js'];
-const PAGES = ['options/options.html', 'options/options.css'];
+const SCRIPTS = ['background.js', 'content.js', 'page-bridge.js', 'sites/external.js', 'options/options.js', 'options/prescription.js'];
+const PAGES = ['options/options.html', 'options/options.css', 'options/prescription.html'];
 
 let outDir;
 let zipPath;

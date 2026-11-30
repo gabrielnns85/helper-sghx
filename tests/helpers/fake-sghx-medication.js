@@ -26,6 +26,11 @@ export const BASIC_PHARMACY = Object.freeze({
   163: { dsc: 'DICLOFENACO 75MG SOLUÇÃO INJETAVEL AMP. 3ML', ctl: 1 },
   9303: { dsc: 'DIPIRONA SODICA 500 MG COMPRIMIDO', ctl: 1 },
   9188: { dsc: 'ENOXAPARINA SODICA 40 MG (EQUIVALENTE A 100 MG/ML) SOLUÇÃO INJETÁVEL SERINGA 0,4 ML', ctl: 1 },
+  // Exemplos da prescrição (#24), com os nomes exatos do SGHx.
+  9697: { dsc: 'DIPIRONA SODICA 500 MG/ML SOLUCAO INJETAVEL AMP. 2ML', ctl: 1 },
+  9689: { dsc: 'METOCLOPRAMIDA 5 MG/ML SOLUCAO INJETAVEL AMP. 2ML', ctl: 1 },
+  9693: { dsc: 'CETOPROFENO 100 MG PO PARA SOLUCAO INJETAVEL FRASCO AMPOLA I.V', ctl: 1 },
+  9809: { dsc: 'TRAMADOL CLORIDRATO 50MG/ML 2ML', ctl: 5 },
 });
 
 const VIAS = [
