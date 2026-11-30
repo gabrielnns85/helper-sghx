@@ -58,7 +58,8 @@ e escolha `dist/extension/`. Ao abrir o SGHx, o console da página mostra `[help
 
 **Configurações:** em `chrome://extensions`, abra **Detalhes** do helper-sghx → **Opções da extensão**. Ali ficam a
 unidade, o liga/desliga de cada automação, a fila e o intervalo de atualização. Salvar vale na hora nas abas abertas
-do SGHx, sem recarregar.
+do SGHx, sem recarregar. A página **Prescrição** (link na seção Prescrição) edita os medicamentos que o painel deixa
+armar, a dose de cada um e os kits ([guia](docs/prescription.md)).
 
 O CI (GitHub Actions) roda `npm test` e `npm run build` em todo PR e na `main`, e publica o `.zip` como artefato. A `main` é protegida: só recebe merge por PR com o check `test` verde.
 
@@ -72,6 +73,7 @@ O CI (GitHub Actions) roda `npm test` e `npm run build` em todo PR e na `main`, 
 - `src/core/`: infraestrutura compartilhada (protocolo e cliente da ponte)
 - `src/core/dom/`: helpers de DOM (preencher campos, aguardar elementos, pop-ups). Ver [guia](docs/dom-helpers.md)
 - `src/core/screen/`: detecção da tela ativa (login, fila, consulta, prescrição…) e evento de mudança de tela. Ver [guia](docs/screen-detection.md)
+- `src/core/prescription/`: preenchimento das linhas da Prescrição, lista da Farmácia Básica lida do SGHx e regras de medicamentos e kits. Ver [guia](docs/prescription.md)
 - `src/core/storage/`: sessão do atendimento (nunca persistida) e configurações do médico. Ver [guia](docs/storage.md) e [ADR 0002](docs/adr/0002-armazenamento-sessao-configuracoes.md)
 - `src/options/`: página de opções (configurações do médico)
 - `src/features/`: registro das funcionalidades. Ver o [contrato de funcionalidade](docs/funcionalidades.md)
