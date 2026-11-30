@@ -40,8 +40,9 @@ describe('settingsToForm', () => {
 });
 
 describe('formToSettings', () => {
-  it('o formulário dos padrões volta aos padrões', () => {
-    expect(formToSettings(formFromDefaults())).toEqual({ settings: DEFAULT_SETTINGS, errors: [] });
+  it('o formulário dos padrões volta aos padrões (a prescrição tem página própria e não passa por aqui)', () => {
+    const { prescription, ...mainSettings } = DEFAULT_SETTINGS;
+    expect(formToSettings(formFromDefaults())).toEqual({ settings: mainSettings, errors: [] });
   });
 
   it('converte texto em número e liga/desliga em booleano; a fila guarda só os códigos', () => {

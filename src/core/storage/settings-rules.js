@@ -3,6 +3,7 @@
 // leitura do que está salvo e pela página de opções (erros por campo).
 // Unidade e fila só aceitam códigos do catálogo (src/core/catalog.js): sem texto livre.
 import { findQueue, findUnit, isNoQueue } from '../catalog.js';
+import { validatePrescription } from '../prescription/model.js';
 
 /** Intervalo de atualização da fila, em segundos. */
 export const MIN_INTERVAL_SEC = 30;
@@ -68,6 +69,7 @@ const RULES = Object.freeze({
   unit: unitRules,
   queueRefresh: queueRefreshRules,
   autoLogin: autoLoginRules,
+  prescription: validatePrescription,
 });
 
 /**

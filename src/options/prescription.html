@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>helper-sghx · Prescrição</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="wide">
+    <p><a href="options.html">← Configurações</a></p>
+    <h1>Prescrição: medicamentos e kits</h1>
+    <p class="hint">
+      No painel do SGHx você arma os medicamentos (um a um ou por kit) e lança tudo de uma vez. A extensão só
+      preenche a Prescrição: você confere e salva. As mudanças valem nas abas abertas assim que você salvar.
+    </p>
+
+    <section aria-labelledby="medications-title">
+      <h2 id="medications-title">Medicamentos e doses</h2>
+      <p class="hint">
+        Uso local vai para a Farmácia Básica com Uso Local (farmácia da unidade), com o nome exato do SGHx.
+        Domiciliar vai para "Medicamentos não pertencentes à Farmácia Básica" (receita para casa).
+      </p>
+      <div id="medications"></div>
+
+      <fieldset id="add-med">
+        <legend>Adicionar medicamento</legend>
+        <label for="add-mode">Destino</label>
+        <select id="add-mode" name="mode">
+          <option value="local">Uso local (Farmácia Básica)</option>
+          <option value="home">Domiciliar (receita para casa)</option>
+        </select>
+
+        <div data-mode="local">
+          <label for="add-search">Buscar na Farmácia Básica do SGHx</label>
+          <input id="add-search" name="search" type="search" autocomplete="off">
+          <label for="add-code">Medicamento (nome exato do SGHx)</label>
+          <select id="add-code" name="code" size="6"></select>
+        </div>
+
+        <div data-mode="home" hidden>
+          <label for="add-home-name">Nome do medicamento</label>
+          <input id="add-home-name" name="homeName" type="text" maxlength="120" autocomplete="off">
+        </div>
+
+        <label for="add-label">Rótulo no painel</label>
+        <input id="add-label" name="label" type="text" maxlength="40" autocomplete="off">
+        <label for="add-route">Via</label>
+        <select id="add-route" name="route"></select>
+        <label for="add-quantity">Quantidade</label>
+        <input id="add-quantity" name="quantity" type="number" min="1" max="99999" step="1">
+        <label for="add-dosage">Posologia</label>
+        <textarea id="add-dosage" name="dosage" rows="2" maxlength="1024"></textarea>
+        <p class="error" id="add-med-error" role="alert"></p>
+        <button type="button" id="add-med-button">Adicionar à lista</button>
+      </fieldset>
+    </section>
+
+    <section aria-labelledby="kits-title">
+      <h2 id="kits-title">Kits</h2>
+      <p class="hint">Um kit é um atalho: no painel, o botão do kit arma os medicamentos dele.</p>
+      <div id="kits"></div>
+      <button type="button" id="add-kit" class="secondary">Novo kit</button>
+    </section>
+
+    <section aria-labelledby="transfer-title">
+      <h2 id="transfer-title">Importar e exportar</h2>
+      <label for="transfer">Lista em JSON (copie para guardar ou cole para importar)</label>
+      <textarea id="transfer" rows="6" spellcheck="false"></textarea>
+      <div class="actions">
+        <button type="button" id="export" class="secondary">Exportar</button>
+        <button type="button" id="import" class="secondary">Importar</button>
+      </div>
+    </section>
+
+    <ul id="errors" class="error"></ul>
+    <div class="actions">
+      <button type="button" id="save">Salvar</button>
+      <button type="button" id="restore" class="secondary">Restaurar exemplos</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <script src="prescription.js"></script>
+</body>
+</html>
