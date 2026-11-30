@@ -32,7 +32,9 @@ armados.
 ## Regras
 
 - **Ordem:** uso local primeiro, depois domiciliar, cada grupo na ordem da lista.
-- **Não duplica:** um medicamento que já está na grade, pelo nome exibido, é pulado e avisado.
+- **Não duplica:** um medicamento que já está na grade **completo** (com quantidade e posologia), pelo nome exibido,
+  é pulado, e o resultado conta quantos já estavam. Uma linha **incompleta** do mesmo medicamento, como a de uma
+  rodada que falhou, é erro ("complete ou exclua essa linha"), nunca "já estava".
 - **Para no primeiro erro:** o SGHx não aceita outra linha com a anterior incompleta. O resultado diz onde parou e
   que não se deve salvar sem conferir. Se a Prescrição não abrir (por exemplo, "Condutas desativadas…"), nada é
   preenchido.
@@ -41,7 +43,7 @@ armados.
 - **Justificativa do externo:** se o SGHx pedir, para e devolve ao médico (`addExternalItem`, #19).
 - **CID:** não se aplica. A Prescrição não tem CID; o erro de CID só aparece em exames e RX.
 - A parte que preenche cada linha é a mesma da administração de medicamentos (#19): `src/core/prescription/`
-  (`addLocalUseItem`, `addExternalItem`, `isListedLocal`, `isListedExternal`).
+  (`addLocalUseItem`, `addExternalItem`, `listedLocalState`, `listedExternalState`).
 
 ## Nome exato do SGHx
 
@@ -81,9 +83,16 @@ prescription: {
   - posologia com até 1024 caracteres, em maiúsculas, sem vazio nem "."; quantidade de 1 a 99999.
 - **Campos exatos:** nada além dos campos previstos é aceito, para que nenhum dado de paciente vá para o storage.
 - **Texto livre** (rótulo, nome domiciliar e posologia) justificado na #24: é texto de prescrição do médico, sem
-  quebra de linha nem `<` `>`, e é sempre exibido por `textContent`.
+  quebra de linha, caracteres invisíveis ou de inversão de direção, nem `<` `>`, e sem espaço nas pontas. É sempre
+  exibido por `textContent`.
 - **Padrão:** 5 medicamentos de exemplo e 2 kits (`src/core/prescription/examples.js`), todos padronizados na
   REMUME-SMS/SP 2026. As **doses são de exemplo**: o médico monta a lista dele na página.
+- **Sem repetição:** o mesmo medicamento não entra duas vezes na lista (pelo código no uso local, pelo nome no
+  domiciliar).
+- **Lista salva que ficou inválida** (por exemplo, um medicamento mudou na lista do SGHx depois de uma atualização):
+  as configurações voltam ao padrão, mas o painel **não oferece os exemplos** no lugar da lista do médico. Ele
+  mostra a lista vazia e um erro visível pedindo para corrigir em Configurações › Prescrição. A página de opções
+  avisa a mesma coisa. Para isso existe `settings.ignoredKeys()`, que lista as chaves salvas que foram descartadas.
 - O painel lê com `settings.get('prescription')` e se atualiza com `settings.subscribe`, sem recarregar. Um item
   armado que sai da lista é desarmado.
 

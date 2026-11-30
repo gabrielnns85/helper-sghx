@@ -3,7 +3,8 @@
 // Não duplica (o que já está na grade é pulado) e para no primeiro erro: o SGHx não aceita outra linha
 // com a anterior incompleta, e o médico precisa ver onde parou.
 import { CONDUTA, openConduta } from '../../core/soap-tools.js';
-import { addExternalItem, addLocalUseItem, isListedExternal, isListedLocal } from '../../core/prescription/index.js';
+import { DomHelperError } from '../../core/dom/index.js';
+import { addExternalItem, addLocalUseItem, listedExternalState, listedLocalState } from '../../core/prescription/index.js';
 
 const CONTROLLED = '5'; // IndTipoControle: controlado/psicotrópico (skill sghx, MAPA.md §20)
 const CONTROLLED_NOTE = 'controlado: confira a receita de controle especial';
@@ -17,8 +18,11 @@ const CONTROLLED_NOTE = 'controlado: confira a receita de controle especial';
 const errorText = (err) => err?.message ?? String(err);
 
 async function insertItem(med, opts) {
-  const listed = med.mode === 'local' ? isListedLocal : isListedExternal;
-  if (listed(med.name, opts)) return { status: 'skipped' };
+  const listed = (med.mode === 'local' ? listedLocalState : listedExternalState)(med.name, opts);
+  if (listed === 'complete') return { status: 'skipped' };
+  if (listed === 'incomplete') {
+    throw new DomHelperError('já há uma linha incompleta deste medicamento na Prescrição: complete ou exclua essa linha');
+  }
   if (med.mode !== 'local') {
     await addExternalItem(med, opts);
     return { status: 'ok' };

@@ -22,8 +22,9 @@ export const DOSAGE_MAX = 1024;
 export const QUANTITY_MAX = 99999; // máscara "99999" da quantidade no SGHx
 const HOME_CODE = 0;
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
-// Sem quebras de linha nem caracteres de controle, nem < > (nada que pareça HTML).
-const SAFE_TEXT = /^[^\u0000-\u001f\u007f<>]*$/;
+// Sem quebras de linha, caracteres de controle (C0/C1), invisíveis (largura zero, separadores de linha,
+// inversão de direção), nem < > (nada que pareça HTML).
+const SAFE_TEXT = /^[^\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff<>]*$/;
 
 const MEDICATION_KEYS = Object.freeze(['code', 'dosage', 'id', 'label', 'mode', 'name', 'quantity', 'route']);
 const KIT_KEYS = Object.freeze(['id', 'items', 'label']);
@@ -43,7 +44,10 @@ function textErrors(value, path, field, { min = 1, max }) {
   if (!isText(value) || value.trim().length < min || value.length > max) {
     return [{ path, message: `${field}: de ${min} a ${max} caracteres` }];
   }
-  return check(SAFE_TEXT.test(value), path, `${field}: sem quebra de linha nem caracteres especiais (< >)`);
+  return [
+    ...check(SAFE_TEXT.test(value), path, `${field}: sem quebra de linha nem caracteres especiais ou invisíveis (< >)`),
+    ...check(value === value.trim(), path, `${field}: sem espaço sobrando no começo ou no fim`),
+  ];
 }
 
 function nameErrors(med, path) {
@@ -88,6 +92,17 @@ function duplicateErrors(ids, path, what) {
   });
 }
 
+/** O mesmo medicamento duas vezes (código no uso local, nome no domiciliar) apareceria como "já estava". */
+function sameMedicationErrors(medications, path) {
+  const seen = new Set();
+  return medications.flatMap((m, i) => {
+    if (!isPlainObject(m)) return [];
+    const key = m.mode === 'local' ? `local:${m.code}` : `home:${m.name}`;
+    if (!seen.has(key)) { seen.add(key); return []; }
+    return [{ path: `${path}.${i}`, message: `"${m.name}" já está na lista` }];
+  });
+}
+
 function kitErrors(kit, path, medIds) {
   if (!hasExactKeys(kit, KIT_KEYS)) return [{ path, message: `Kit com campos diferentes de: ${KIT_KEYS.join(', ')}` }];
   const items = Array.isArray(kit.items) ? kit.items : [];
@@ -124,6 +139,7 @@ export function validatePrescription({ medications, kits }) {
     ...listProblems,
     ...medications.flatMap((m, i) => medicationErrors(m, `${base}.medications.${i}`)),
     ...duplicateErrors(medications.map((m) => m?.id), `${base}.medications`, 'Identificador de medicamento'),
+    ...sameMedicationErrors(medications, `${base}.medications`),
     ...kits.flatMap((k, i) => kitErrors(k, `${base}.kits.${i}`, medIds)),
     ...duplicateErrors(kits.map((k) => k?.id), `${base}.kits`, 'Identificador de kit'),
   ];
