@@ -81,6 +81,14 @@ antimicrobianos, abre também a Prescrição e insere o medicamento com Uso Loca
 falha, um erro visível com a etapa e o motivo. O médico confere e salva cada tela. Detalhes em
 [medication-admin.md](medication-admin.md).
 
+### Exemplo: prescrição com várias medicações (#24–#27, `src/features/prescription`)
+
+Na consulta, na Sala de Observação ou com a Prescrição aberta, o médico arma medicamentos (um a um ou por kit) e
+um botão lança tudo na Prescrição: uso local na Farmácia Básica com Uso Local, domiciliar no externo. Pula o que já
+está na grade, para no primeiro erro e nunca salva. A lista (com a dose de cada medicamento) e os kits ficam na
+configuração `prescription`, editada numa página própria das opções; é texto livre justificado na #24, com regras
+que exigem o nome exato do SGHx para uso local. Detalhes em [prescription.md](prescription.md).
+
 ## 4. Segurança do paciente
 
 - **Nunca salvar no prontuário sem confirmação do médico.** Nenhuma configuração pode dispensar isso: o botão
