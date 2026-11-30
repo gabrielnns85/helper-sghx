@@ -217,6 +217,20 @@ describe('restaurar e sincronizar', () => {
     await vi.waitFor(() => expect($$('[data-med-row]')).toHaveLength(2));
   });
 
+  it('mudança em outra configuração (ex.: fila) não apaga a edição ainda não salva', async () => {
+    const id = EXAMPLE_MEDICATIONS[0].id;
+    type(medRow(id).querySelector('[data-field="dosage"]'), 'EDITADO');
+    await settings.set({ autoLogin: { enabled: false, mode: 'cloud', user: '', password: '' } });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(medRow(id).querySelector('[data-field="dosage"]').value).toBe('EDITADO');
+  });
+
+  it('lista salva que ficou inválida: avisa que a tela mostra os exemplos', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await open({ settings: { prescription: { medications: [{ id: 'x' }], kits: [] } } });
+    expect(status()).toMatch(/inválida/);
+  });
+
   it('falha ao ler as configurações trava o Salvar', async () => {
     document.body.innerHTML = page.body.innerHTML;
     const broken = { load: vi.fn(async () => { throw new Error('storage fora'); }), subscribe: vi.fn() };

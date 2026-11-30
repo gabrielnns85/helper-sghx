@@ -8,10 +8,11 @@ const FAST = 400;
 let fake;
 afterEach(() => fake?.uninstall());
 
-function fakeSettings(initial) {
+function fakeSettings(initial, { invalid = [] } = {}) {
   let listener = null;
   return {
     get: vi.fn(async (key) => (key === 'prescription' ? initial : undefined)),
+    ignoredKeys: vi.fn(async () => invalid),
     subscribe: vi.fn((fn) => { listener = fn; return () => { listener = null; }; }),
     emit: (prescription) => listener?.({ prescription }),
   };
@@ -30,10 +31,10 @@ function fakeUi() {
 
 const PRESCRIPTION = Object.freeze({ medications: EXAMPLE_MEDICATIONS, kits: EXAMPLE_KITS });
 
-async function setup({ sghx = {}, prescription = PRESCRIPTION, brokenSettings = false } = {}) {
+async function setup({ sghx = {}, prescription = PRESCRIPTION, brokenSettings = false, invalid } = {}) {
   fake = installFakeSghx(sghx);
   const ui = fakeUi();
-  const settings = fakeSettings(prescription);
+  const settings = fakeSettings(prescription, { invalid });
   if (brokenSettings) settings.get.mockRejectedValue(new Error('storage fora'));
   const feature = createPrescriptionFeature({ root: document, timeout: FAST });
   await feature.init({ ui, bridge: fake.bridge, settings });
@@ -166,6 +167,24 @@ describe('prescription: painel', () => {
     const t = await setup({ brokenSettings: true });
     expect(t.med('dipirona-ev')).not.toBeNull();
     expect(t.ui.notify).toHaveBeenCalledWith(expect.objectContaining({ level: 'error' }));
+  });
+
+  it('lista salva que ficou inválida: não oferece os exemplos no lugar dela e avisa onde corrigir', async () => {
+    const t = await setup({ invalid: ['prescription'] });
+    expect(t.el.querySelector('input[data-med]')).toBeNull();
+    expect(t.el.querySelector('button[data-kit]')).toBeNull();
+    expect(t.el.textContent).toMatch(/lista salva.*inválida/i);
+    expect(t.ui.notify).toHaveBeenCalledWith(expect.objectContaining({ level: 'error', text: expect.stringMatching(/Configurações/) }));
+  });
+
+  it('o resultado conta os itens que já estavam na Prescrição', async () => {
+    const t = await setup();
+    check(t.med('dipirona-ev'));
+    await t.feature.launch();
+    check(t.med('dipirona-ev'));
+    check(t.med('dipirona-casa'));
+    await t.feature.launch();
+    expect(t.result()).toMatch(/1 já estava na Prescrição/);
   });
 
   it('lista vazia: explica onde montar a lista', async () => {
