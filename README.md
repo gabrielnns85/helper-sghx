@@ -16,12 +16,14 @@ Extensão de navegador (Chrome/Edge, Manifest V3) que auxilia o médico no PEP *
 
 ## Desenvolvimento
 
-Requer Node.js 22.12+.
+Requer Node.js 22.13+ (exigido pelo ESLint 10).
 
 ```bash
 npm install
-npm test            # testes unitários (Vitest + jsdom)
-npm run test:watch  # testes em modo watch
+npm test                # testes unitários (Vitest + jsdom)
+npm run test:coverage   # testes com cobertura; falha abaixo de 80% (linhas, funções, ramos, instruções)
+npm run test:watch      # testes em modo watch
+npm run lint            # ESLint (erros prováveis)
 npm run build       # gera dist/extension/ e dist/helper-sghx-<versão>.zip
 npm run dev         # recompila dist/extension/ a cada mudança em src/
 npm run chrome      # builda e abre o Chrome for Testing com a extensão carregada
@@ -61,7 +63,7 @@ unidade, o liga/desliga de cada automação, a fila e o intervalo de atualizaç�
 do SGHx, sem recarregar. A página **Prescrição** (link na seção Prescrição) edita os medicamentos que o painel deixa
 armar, a dose de cada um e os kits ([guia](docs/prescription.md)).
 
-O CI (GitHub Actions) roda `npm test` e `npm run build` em todo PR e na `main`, e publica o `.zip` como artefato. A `main` é protegida: só recebe merge por PR com o check `test` verde.
+O CI (GitHub Actions) roda `npm run lint`, `npm run test:coverage` (80% mínimo) e `npm run build` em todo PR e na `main`, e publica o `.zip` como artefato. A `main` é protegida: só recebe merge por PR com o check `test` verde.
 
 ### Estrutura
 

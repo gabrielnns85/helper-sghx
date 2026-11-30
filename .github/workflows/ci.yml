@@ -28,8 +28,11 @@ jobs:
 
       - run: npm ci
 
-      - name: Testes unitários (Vitest + jsdom)
-        run: npm test
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Testes unitários com cobertura mínima de 80% (Vitest + jsdom)
+        run: npm run test:coverage
 
       - name: Build da extensão
         run: npm run build

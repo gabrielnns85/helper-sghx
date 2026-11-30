@@ -27,7 +27,7 @@ A lista completa de agentes por situação está no `CLAUDE.md`. Instalação: `
 ## Definição de pronto (DoD)
 
 - [ ] Testes unitários cobrindo os critérios de aceite, escritos antes do código
-- [ ] `npm test` verde localmente e no CI
+- [ ] `npm run lint` e `npm run test:coverage` verdes localmente e no CI (cobertura mínima de 80%)
 - [ ] Testado manualmente no SGHx (ou ambiente equivalente)
 - [ ] Ações que **salvam** no prontuário exigem confirmação explícita do médico (salvo configuração explícita em contrário)
 - [ ] Nenhum dado real de paciente ou credencial no código, fixtures, prints, commits ou issues

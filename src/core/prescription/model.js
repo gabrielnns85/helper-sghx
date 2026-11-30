@@ -24,6 +24,7 @@ const HOME_CODE = 0;
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
 // Sem quebras de linha, caracteres de controle (C0/C1), invisíveis (largura zero, separadores de linha,
 // inversão de direção), nem < > (nada que pareça HTML).
+// eslint-disable-next-line no-control-regex -- a regex existe para recusar caracteres de controle
 const SAFE_TEXT = /^[^\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff<>]*$/;
 
 const MEDICATION_KEYS = Object.freeze(['code', 'dosage', 'id', 'label', 'mode', 'name', 'quantity', 'route']);
