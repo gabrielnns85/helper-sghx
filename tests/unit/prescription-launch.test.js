@@ -61,6 +61,17 @@ describe('launchPrescription: lança tudo o que foi armado', () => {
     expect(externalRows()).toHaveLength(1);
   });
 
+  it('linha do mesmo medicamento já na grade mas incompleta (sem posologia): erro, nunca "pulado"', async () => {
+    fake = installFakeSghx();
+    await run([DIPIRONA_EV]);
+    basicRows()[0].removeAttribute('data-dsc-posologia-original');
+
+    const out = await run([DIPIRONA_EV, DIPIRONA_CASA]);
+
+    expect(statuses(out)).toEqual(['dipirona-ev:error', 'dipirona-casa:pending']);
+    expect(out.results[0].message).toMatch(/incompleta/);
+  });
+
   it('para no primeiro erro e marca o resto como não lançado', async () => {
     fake = installFakeSghx({ displayed: { 9689: 'OUTRO MEDICAMENTO' } });
 

@@ -256,3 +256,14 @@ describe('configurações não tocam na sessão', () => {
     expect(source).not.toMatch(/storage\s*\.\s*session\b/);
   });
 });
+
+describe('settings.ignoredKeys (o que estava salvo e foi descartado)', () => {
+  it('lista as chaves salvas que não passaram nas regras; vazio quando tudo vale', async () => {
+    const area = createFakeArea({ settings: { queueRefresh: { enabled: false, intervalSec: 5, queue: DEFAULT_SETTINGS.queueRefresh.queue } } });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const settings = createSettings({ area, onChanged: null });
+    expect(await settings.ignoredKeys()).toEqual(['queueRefresh']);
+    await settings.reset();
+    expect(await settings.ignoredKeys()).toEqual([]);
+  });
+});

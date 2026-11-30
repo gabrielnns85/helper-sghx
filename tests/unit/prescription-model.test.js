@@ -71,6 +71,10 @@ describe('validatePrescription: medicamentos', () => {
     ['destino desconhecido', { mode: 'central' }, /Destino/],
     ['id fora do padrão', { id: 'Dipirona EV' }, /Identificador/],
     ['texto com quebra de linha', { label: 'Dipirona\nEV' }, /caracteres/],
+    ['separador de linha Unicode', { dosage: 'TOMAR\u2028AGORA' }, /caracteres/],
+    ['caractere invisível', { label: 'Dipi\u200brona' }, /caracteres/],
+    ['inversão de direção do texto', { dosage: '\u202eAROGA' }, /caracteres/],
+    ['espaço sobrando nas pontas', { label: ' Dipirona ' }, /espaço/],
   ])('recusa %s', (_caso, over, expected) => {
     expect(messages(valid([home(over)]))).toMatch(expected);
   });
@@ -85,6 +89,12 @@ describe('validatePrescription: medicamentos', () => {
     expect(messages(valid([home(), home()]))).toMatch(/repetido/);
     const many = Array.from({ length: MEDICATIONS_MAX + 1 }, (_, i) => home({ id: `m${i}` }));
     expect(messages(valid(many))).toMatch(new RegExp(`${MEDICATIONS_MAX}`));
+  });
+
+  it('recusa o mesmo medicamento duas vezes com ids diferentes (código no uso local, nome no domiciliar)', () => {
+    expect(messages(valid([local(), local({ id: 'outra-dipirona' })]))).toMatch(/já está na lista/);
+    expect(messages(valid([home(), home({ id: 'outra-dipirona' })]))).toMatch(/já está na lista/);
+    expect(valid([local(), home({ name: local().name })])).toEqual([]);
   });
 
   it('o erro aponta o caminho do item', () => {
