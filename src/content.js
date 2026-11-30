@@ -4,6 +4,7 @@ import { createFeatureRegistry } from './features/index.js';
 import { createAutoLoginFeature } from './features/auto-login/index.js';
 import { createMedicationAdminFeature } from './features/medication-admin/index.js';
 import { createPatientDataFeature } from './features/patient-data/index.js';
+import { createPrescriptionFeature } from './features/prescription/index.js';
 import { createQueueRefreshFeature } from './features/queue-refresh/index.js';
 import { watchScreen } from './core/screen/index.js';
 import { SITE } from './core/sites.js';
@@ -31,6 +32,7 @@ async function main() {
   features.register(createQueueRefreshFeature());
   features.register(createPatientDataFeature());
   features.register(createMedicationAdminFeature());
+  features.register(createPrescriptionFeature());
 
   // Tela ativa do SGHx: as funcionalidades usam screen.current() e screen.subscribe().
   const screen = watchScreen();

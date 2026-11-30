@@ -2,7 +2,7 @@
 // sai do estoque. O setor de estoque fica o que o SGHx traz (FARMACIA CENTRAL), como na prescrição manual.
 import { DomHelperError, requireElement, setFieldValue } from '../dom/index.js';
 import { ROUTES } from './routes.js';
-import { assertNotListed, chooseMedication, fillPosology, insertRow, prescriptionModal, setQuantity } from './rows.js';
+import { assertNotListed, chooseMedication, fillPosology, insertRow, isListed, prescriptionModal, setQuantity } from './rows.js';
 
 const BASIC = Object.freeze({
   tab: '#TabPrescricaoMedicamento_0',
@@ -50,4 +50,13 @@ export async function addLocalUseItem(medication, { bridge, root = document, tim
   await setFieldValue(requireElement(row, BASIC.localUse, 'Uso Local'), true, { root });
   await fillPosology(row, POSOLOGY, medication.dosage, { root, timeout });
   return { row, controlType: row.getAttribute('data-indtipocontrole') };
+}
+
+/**
+ * O medicamento (pelo nome exibido) já está na grade da Farmácia Básica? Para pular em vez de duplicar.
+ * @param {string} name
+ * @param {{ root?: Document }} [opts]
+ */
+export function isListedLocal(name, { root = document } = {}) {
+  return isListed(prescriptionModal(root), BASIC.grid, name);
 }

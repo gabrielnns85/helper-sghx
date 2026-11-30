@@ -1,4 +1,5 @@
 import { NO_QUEUE } from '../catalog.js';
+import { EXAMPLE_KITS, EXAMPLE_MEDICATIONS } from '../prescription/examples.js';
 import { deepFreeze } from './values.js';
 
 /**
@@ -23,4 +24,9 @@ export const DEFAULT_SETTINGS = deepFreeze({
    * aqui, em texto puro, até o cofre da #64). Texto livre justificado na #10.
    */
   autoLogin: { enabled: false, mode: 'cloud', user: '', password: '' },
+  /**
+   * Prescrição (#24–#27): medicamentos que o painel deixa armar (com a dose de cada um) e kits, que só
+   * armam vários de uma vez. Regras em src/core/prescription/model.js. Começa com a lista de exemplo.
+   */
+  prescription: { medications: EXAMPLE_MEDICATIONS, kits: EXAMPLE_KITS },
 });

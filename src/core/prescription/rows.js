@@ -34,10 +34,15 @@ export function prescriptionModal(root) {
 const displayedMedication = (row) => row.querySelector(MEDICATION_TEXT)?.value.trim() ?? '';
 const sameMedication = (a, b) => normalizeText(a) === normalizeText(b);
 
-/** Não duplica: o medicamento já estar na grade (de uma rodada anterior ou do médico) é erro. */
-export function assertNotListed(modal, grid, name) {
+/** O medicamento já está na grade (de uma rodada anterior ou do médico)? */
+export function isListed(modal, grid, name) {
   const tbody = requireElement(modal, grid, 'Grade da prescrição');
-  if ([...tbody.children].some((row) => sameMedication(displayedMedication(row), name))) {
+  return [...tbody.children].some((row) => sameMedication(displayedMedication(row), name));
+}
+
+/** Não duplica: o medicamento já estar na grade é erro. */
+export function assertNotListed(modal, grid, name) {
+  if (isListed(modal, grid, name)) {
     throw new DomHelperError(`"${name}" já está na Prescrição: confira a linha que já existe`);
   }
 }

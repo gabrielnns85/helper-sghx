@@ -120,3 +120,28 @@ button.secondary {
 #status[data-kind='error'] {
   color: var(--error);
 }
+
+/* Página de Prescrição (#26) */
+main.wide {
+  max-width: 880px;
+}
+
+fieldset.item textarea,
+#add-med textarea,
+#transfer {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+fieldset.item input[data-field='quantity'] {
+  width: 6em;
+}
+
+button.small {
+  padding: 2px 8px;
+  margin-top: 8px;
+}
+
+#add-med select[size] {
+  width: 100%;
+}

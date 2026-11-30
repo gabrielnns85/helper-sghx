@@ -8,9 +8,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const SRC = join(ROOT, 'src');
-const ENTRIES = ['background.js', 'content.js', 'page-bridge.js', 'sites/external.js', 'options/options.js'];
+const ENTRIES = ['background.js', 'content.js', 'page-bridge.js', 'sites/external.js', 'options/options.js', 'options/prescription.js'];
 /** Copiados sem passar pelo esbuild (página de opções #8). */
-const STATIC_FILES = ['manifest.json', 'options/options.html', 'options/options.css'];
+const STATIC_FILES = ['manifest.json', 'options/options.html', 'options/options.css', 'options/prescription.html'];
 
 function copyStatic(extDir) {
   for (const file of STATIC_FILES) {
