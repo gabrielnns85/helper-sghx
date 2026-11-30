@@ -5,7 +5,9 @@ import {
   DEFAULT_TIMEOUT,
   DomHelperError,
   TimeoutError,
+  SghxDialogError,
   clickAndWait,
+  getOpenDialogs,
   isVisible,
   normalizeText,
   openDialogElements,
@@ -19,6 +21,8 @@ const PRESCRIPTION_MODAL = '#PrescricaoMedicamento_Modal';
 const MEDICATION_TEXT = '.comboMedicamento input[type=text]';
 /** Intervalo entre cliques no Inserir enquanto o SGHx termina de carregar a prescrição. */
 const INSERT_RETRY_MS = 500;
+/** Janela depois de um reclique para uma linha tardia aparecer (ver confirmSingleRow). */
+const SETTLE_MS = 2 * INSERT_RETRY_MS;
 
 /** Modal da prescrição aberto, ou erro. */
 export function prescriptionModal(root) {
@@ -51,20 +55,39 @@ export async function insertRow(modal, { insert, grid, root, timeout = DEFAULT_T
   const added = () => (tbody.children.length > count ? tbody.lastElementChild : null);
   const before = openDialogElements({ root });
   const deadline = Date.now() + timeout;
+  let clicks = 0;
   for (;;) {
-    if (added()) return added();
+    if (added()) return confirmSingleRow(tbody, count, clicks, { before, root });
     button.click();
+    clicks += 1;
     try {
-      return await waitUnlessDialog(added, {
+      await waitUnlessDialog(added, {
         before,
         root,
         timeout: Math.max(1, Math.min(INSERT_RETRY_MS, deadline - Date.now())),
         description: 'linha nova na grade da prescrição',
       });
+      return confirmSingleRow(tbody, count, clicks, { before, root });
     } catch (err) {
       if (!(err instanceof TimeoutError) || Date.now() >= deadline) throw err;
     }
   }
+}
+
+/**
+ * SGHx lento: um clique repetido pode ter criado mais de uma linha, e a segunda chega depois da primeira.
+ * Quando houve reclique, espera uma janela de acomodação antes de conferir: linha em branco a mais não passa.
+ */
+async function confirmSingleRow(tbody, count, clicks, { before, root }) {
+  if (clicks > 1) {
+    await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
+    const late = getOpenDialogs({ root }).filter((d) => !before.includes(d.el)).at(-1);
+    if (late) throw new SghxDialogError(late); // o SGHx recusou o reclique: aviso fica aberto para o médico
+  }
+  if (tbody.children.length > count + 1) {
+    throw new DomHelperError('O Inserir criou linha a mais na Prescrição (o SGHx demorou): exclua a linha em branco antes de salvar');
+  }
+  return tbody.lastElementChild;
 }
 
 /**

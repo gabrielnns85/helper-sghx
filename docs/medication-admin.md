@@ -65,7 +65,8 @@ código | nome | via | quantidade | posologia | tipo de controle
 3. Observação da linha (`#ObservacaoProcedimentoModal`; o Salvar dele só leva o texto para a linha).
 4. Dados clínicos e CID.
 5. Prescrição: `openConduta(CONDUTA.PRESCRICAO)` → `addLocalUseItem`: Inserir (repete o clique enquanto o SGHx liga
-   o botão, conferindo antes se a linha já entrou) → medicamento pelo código (ponte, dxSelectBox) e conferência do
+   o botão, conferindo antes se a linha já entrou; depois de um reclique espera 1 s e erra se surgiu aviso ou linha
+   em branco a mais) → medicamento pelo código (ponte, dxSelectBox) e conferência do
    nome → via → quantidade (relida) → **Uso Local** → posologia (Recomendações; o "." padrão é substituído; o texto
    inteiro é conferido em `data-dsc-posologia-original`, porque a linha mostra a versão abreviada).
 6. O painel mostra o andamento etapa por etapa e termina com "Confira e salve…".
@@ -76,7 +77,9 @@ Cada etapa tem nome. Qualquer erro vira um **erro visível no painel**: `Adminis
 "<etapa>". <motivo>`. Pop-ups do SGHx no meio do caminho (alergia, "já foi prescrito e consta pendente entrega",
 linha incompleta, condutas desativadas, leito desatualizado…) **não são fechados**: o médico lê. A única exceção é
 "Código CID inválido", que a extensão fecha e explica. Nada é salvo, e o resultado diz **o que já ficou preenchido**
-("Já ficou preenchido em a Prescrição (pode haver linha incompleta): não salve sem conferir…"). Falha ao ler a sessão
+("Já ficou preenchido em a Prescrição (pode haver linha incompleta): não salve sem conferir…"). Com o salvar automático ligado, a
+mensagem não afirma "nada foi salvo" (diz para conferir o que já foi salvo). A divergência do tipo de controle também
+aparece no texto do resultado. Falha ao ler a sessão
 aparece como "não consegui ler o CID da sessão".
 
 ## Salvar automático (oculto)

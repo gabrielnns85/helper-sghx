@@ -129,10 +129,18 @@ describe('medication-admin: controlados e antimicrobianos (prescrição de Uso L
     expect(fake.log.conduta).toEqual(['Prescrição', 'Solicitação De Procedimentos']);
   });
 
-  it('tipo de controle da tela diferente do texto fixo: erro que fica na tela', async () => {
+  it('tipo de controle da tela diferente do texto fixo: erro que fica na tela e no resultado', async () => {
     const t = await setup({ patient: PATIENT, sghx: { controlTypes: { 3607: 1 } } });
     await t.feature.run('c1');
     expect(t.ui.errors().join(' ')).toMatch(/Tipo de controle na tela \(1\) diferente do texto fixo \(5\)/);
+    expect(t.result()).toMatch(/Tipo de controle na tela diverge do texto fixo/);
+  });
+
+  it('com salvar automático ligado, a falha não afirma que "nada foi salvo"', async () => {
+    const t = await setup({ patient: PATIENT, autoSave: true, sghx: { medWarning: 'aviso qualquer' } });
+    await t.feature.run('c1');
+    expect(t.result()).not.toMatch(/Nada foi salvo/);
+    expect(t.result()).toMatch(/confira o que já foi salvo/i);
   });
 
   it('falha no procedimento depois da prescrição: diz que a Prescrição ficou preenchida', async () => {

@@ -39,6 +39,7 @@ const RESULT = Object.freeze({
   prescription: 'Preenchido. Confira e salve a Prescrição.',
   saved: 'Preenchido e salvo.',
   missingCid: ' Falta o CID-10: preencha antes de salvar.',
+  mismatch: ' Tipo de controle na tela diverge do texto fixo: confira a prescrição antes de salvar.',
 });
 
 const CASES = Object.freeze([...TEST_MEDICATIONS, HOME_PRESCRIPTION_TEST]);
@@ -70,8 +71,8 @@ async function sessionCid(session) {
 }
 
 /** Resultado de falha: diz o que já ficou preenchido, para o médico não salvar uma tela pela metade. */
-function failureText(stepName, touched) {
-  const base = `Falhou em "${stepName}". Nada foi salvo.`;
+function failureText(stepName, touched, autoSave) {
+  const base = `Falhou em "${stepName}". ${autoSave ? 'Confira o que já foi salvo.' : 'Nada foi salvo.'}`;
   if (!touched.size) return base;
   const screens = [...touched].map((k) => SCREEN_NAME[k]).join(' e ');
   return `${base} Já ficou preenchido em ${screens} (pode haver linha incompleta): não salve sem conferir; complete, exclua ou saia sem salvar.`;
@@ -154,7 +155,7 @@ export function createMedicationAdminFeature({ root = document, timeout, autoSav
       await step(STEP.SAVE, () => saveFilledScreens({ prescription: rule.required, root, timeout }));
       return RESULT.saved;
     }
-    return (rule.required ? RESULT.both : RESULT.request) + (missingCid ? RESULT.missingCid : '');
+    return (rule.required ? RESULT.both : RESULT.request) + (missingCid ? RESULT.missingCid : '') + (mismatch ? RESULT.mismatch : '');
   }
 
   async function prescribeHome(med, touched) {
@@ -174,7 +175,7 @@ export function createMedicationAdminFeature({ root = document, timeout, autoSav
     } catch (err) {
       const stepName = err instanceof StepError ? err.step : 'conferir a medicação';
       ctx.ui.notify({ level: 'error', text: `${TITLE}: falhou em "${stepName}". ${err.message}` });
-      setView({ result: failureText(stepName, touched) });
+      setView({ result: failureText(stepName, touched, autoSave) });
     }
   }
 

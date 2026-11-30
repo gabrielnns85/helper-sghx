@@ -169,6 +169,8 @@ const justificativaModal = () => modal('JustificativaFarmaciaExternaModal', 'Jus
  * @param {boolean} [opts.externalJustification] Inserir externo abre a justificativa
  * @param {Array} [opts.searchRows=SEARCH_ROWS]
  * @param {number} [opts.ignoredInserts=0] cliques no Inserir ignorados (prescrição ainda carregando, como no SGHx)
+ * @param {boolean} [opts.allowBlankRows] o Inserir não recusa linha anterior incompleta (para testar a contagem de linhas)
+ * @param {number} [opts.lateInsertMs] a linha só entra tantos ms depois do clique (SGHx lento)
  * @param {Record<number, number>} [opts.controlTypes] IndTipoControle da tela por código (diverge do catálogo)
  * @param {Record<number, string>} [opts.displayed] nome exibido no combo por código (simula outro medicamento)
  * @param {boolean} [opts.justificationOnChoose] a justificativa do externo abre ao escolher o medicamento
@@ -180,6 +182,7 @@ export function installFakeSghx(opts = {}) {
     externalJustification = false, searchRows = SEARCH_ROWS,
   } = opts;
   let ignoredInserts = opts.ignoredInserts ?? 0;
+  const timers = [];
   const { controlTypes = {}, displayed = {}, justificationOnChoose = false, rejectQuantity = false } = opts;
   document.body.innerHTML = consultaHtml({ leito });
   const content = document.querySelector('.content');
@@ -240,9 +243,13 @@ export function installFakeSghx(opts = {}) {
     inserirBasica() {
       log.inserts += 1;
       if (ignoredInserts > 0) { ignoredInserts -= 1; return; }
+      if (opts.lateInsertMs) { timers.push(setTimeout(() => handlers.inserirBasicaAgora(), opts.lateInsertMs)); return; }
+      handlers.inserirBasicaAgora();
+    },
+    inserirBasicaAgora() {
       const grid = byId('PrescricaoMedicamento_GridFarmaciaBasica');
       const last = grid.lastElementChild;
-      if (last && !last.querySelector('abbr.posologia').textContent) {
+      if (!opts.allowBlankRows && last && !last.querySelector('abbr.posologia').textContent) {
         addDialog({ message: "Os campos 'Medicamento', 'Via Adm.', 'Qtd.' e 'Posologia' são obrigatórios." });
         return;
       }
@@ -355,6 +362,7 @@ export function installFakeSghx(opts = {}) {
     bridge,
     log,
     uninstall() {
+      timers.forEach(clearTimeout);
       document.removeEventListener('click', onClick);
       document.removeEventListener('change', onChange);
       document.removeEventListener('blur', onQuantity, true);
