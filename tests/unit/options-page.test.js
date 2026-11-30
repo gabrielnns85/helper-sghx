@@ -86,8 +86,8 @@ describe('ao abrir', () => {
     expect(field('codFces').disabled).toBe(true);
   });
 
-  it('o intervalo indica os limites de 30 a 360 s', () => {
-    expect(field('intervalSec').min).toBe('30');
+  it('o intervalo indica os limites de 15 a 360 s', () => {
+    expect(field('intervalSec').min).toBe('15');
     expect(field('intervalSec').max).toBe('360');
   });
 
@@ -139,7 +139,7 @@ describe('salvar', () => {
     field('intervalSec').value = '10';
     await options.save();
     expect(area.set).not.toHaveBeenCalled();
-    expect(errorFor('intervalSec').textContent).toMatch(/30.*360/);
+    expect(errorFor('intervalSec').textContent).toMatch(/15.*360/);
     expect(field('intervalSec').getAttribute('aria-invalid')).toBe('true');
     expect(status().dataset.kind).toBe('error');
   });

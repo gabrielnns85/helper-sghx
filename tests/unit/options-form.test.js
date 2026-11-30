@@ -67,7 +67,7 @@ describe('formToSettings', () => {
   it.each([
     ['intervalo vazio', { intervalSec: '' }, 'queueRefresh.intervalSec'],
     ['intervalo não numérico', { intervalSec: 'abc' }, 'queueRefresh.intervalSec'],
-    ['intervalo abaixo do mínimo', { intervalSec: '15' }, 'queueRefresh.intervalSec'],
+    ['intervalo abaixo do mínimo', { intervalSec: '14' }, 'queueRefresh.intervalSec'],
     ['intervalo acima do máximo', { intervalSec: '400' }, 'queueRefresh.intervalSec'],
     ['fila fora da lista', { queue: '1:2:3' }, 'queueRefresh.queue'],
     ['fila malformada', { queue: 'abc' }, 'queueRefresh.queue'],
