@@ -6,7 +6,7 @@ import { findQueue, findUnit, isNoQueue } from '../catalog.js';
 import { validatePrescription } from '../prescription/model.js';
 
 /** Intervalo de atualização da fila, em segundos. */
-export const MIN_INTERVAL_SEC = 30;
+export const MIN_INTERVAL_SEC = 15;
 export const MAX_INTERVAL_SEC = 360;
 
 /** Modos do login automático (#10). */

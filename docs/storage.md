@@ -94,7 +94,7 @@ const parar = settings.subscribe((todas) => { /* aplica sem recarregar */ });
   indSituacao }`. Os nomes vêm do catálogo `src/core/catalog.js`, para que nenhum texto digitado (nem dado de
   paciente colado por engano) vá para o `chrome.storage`.
 - **Regras de valor** em `settings-rules.js` (`validateSetting(chave, valor)` devolve os erros por campo):
-  intervalo da fila de 30 a 360 s; CodFces e fila só do catálogo (fila: só "aguardando"); a fila começa
+  intervalo da fila de 15 a 360 s; CodFces e fila só do catálogo (fila: só "aguardando"); a fila começa
   **sem escolha** e não dá para ligar a atualização sem escolher. `set` recusa valor fora das regras; a página de
   opções mostra o erro no campo.
 - `load()` é o `get()` que **lança** se o `chrome.storage` falhar: a página de opções usa para não salvar por cima
