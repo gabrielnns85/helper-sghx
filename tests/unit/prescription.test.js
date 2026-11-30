@@ -57,6 +57,19 @@ describe('addLocalUseItem: Farmácia Básica com Uso Local', () => {
     expect(document.querySelectorAll('#PrescricaoMedicamento_GridFarmaciaBasica tr')).toHaveLength(1);
   });
 
+  it('SGHx lento: o aviso de linha incompleta do reclique aparece depois → erro, não segue', async () => {
+    fake = installFakeSghx({ lateInsertMs: 700 });
+    await openPrescription();
+    await expect(addLocalUseItem(HALOPERIDOL, { bridge: fake.bridge, timeout: 3000 })).rejects.toThrow(/são obrigatórios/);
+  });
+
+  it('SGHx lento sem aviso: o reclique criou linha a mais → erro que manda excluir a linha em branco', async () => {
+    fake = installFakeSghx({ lateInsertMs: 700, allowBlankRows: true });
+    await openPrescription();
+    await expect(addLocalUseItem(HALOPERIDOL, { bridge: fake.bridge, timeout: 3000 }))
+      .rejects.toThrow(/linha a mais na Prescrição/);
+  });
+
   it('Inserir que nunca responde: erro claro depois do tempo limite', async () => {
     fake = installFakeSghx({ ignoredInserts: 1000 });
     await openPrescription();
