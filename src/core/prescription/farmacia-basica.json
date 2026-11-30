@@ -1,0 +1,1195 @@
+{
+ "_fonte": "SGHx UPA Jaçanã, Prescrição de Medicamentos > Farmácia Básica, combo do medicamento (setor 1 FARMACIA CENTRAL), lido em 29/11/2026 (helper-sghx #24). Só a lista de medicamentos: código, nome exato (DscMedicamento, com espaços originais) e IndTipoControle. Sem dados de paciente nem saldo.",
+ "itens": [
+  {
+   "code": 137,
+   "name": "AMIODARONA  200 MG",
+   "controlType": 1
+  },
+  {
+   "code": 140,
+   "name": "AMITRIPTILINA CLORIDRATO 25 MG",
+   "controlType": 5
+  },
+  {
+   "code": 143,
+   "name": "BIPERIDENO CLORIDRATO 2 MG COMPRIMIDO",
+   "controlType": 5
+  },
+  {
+   "code": 156,
+   "name": "TIAMINA CLORIDRATO (VIT B1) 100 MG/ML SOLUÇÃO INJETAVEL AMP 1 ML",
+   "controlType": 1
+  },
+  {
+   "code": 161,
+   "name": "DEXAMETASONA 4 MG/ ML - AMPOLAS 2,5ML",
+   "controlType": 1
+  },
+  {
+   "code": 163,
+   "name": "DICLOFENACO 75MG SOLUÇÃO INJETAVEL AMP. 3ML",
+   "controlType": 1
+  },
+  {
+   "code": 167,
+   "name": "FITOMENADIONA (VIT K) 10 MG/ML SOLUÇÃO INJETAVEL AMP 1 ML IM",
+   "controlType": 1
+  },
+  {
+   "code": 171,
+   "name": "HEPARINA SODICA 5000 UI AMPOLAS COM 5 ML INJETAVEL",
+   "controlType": 1
+  },
+  {
+   "code": 176,
+   "name": "LEVOMEPROMAZINA 100 MG",
+   "controlType": 5
+  },
+  {
+   "code": 183,
+   "name": "SULFADIAZINA DE PRATA CREME 10MG/G",
+   "controlType": 2
+  },
+  {
+   "code": 186,
+   "name": "NORFLOXACINO 400MG",
+   "controlType": 6
+  },
+  {
+   "code": 187,
+   "name": "OMEPRAZOL 20MG CAPSULA",
+   "controlType": 1
+  },
+  {
+   "code": 188,
+   "name": "PARACETAMOL 200 MG/ML SOLUÇÃO ORAL GOTAS FRASCO 15 ML",
+   "controlType": 1
+  },
+  {
+   "code": 191,
+   "name": "PROMETAZINA CLORIDRATO 25 MG COMPRIMIDO ",
+   "controlType": 1
+  },
+  {
+   "code": 193,
+   "name": "PROPATILNITRATO / SUSTRATE 10MG CO",
+   "controlType": 1
+  },
+  {
+   "code": 194,
+   "name": "PROPRANOLOL CLORIDRATO DE 40 MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 199,
+   "name": "SALBUTAMOL SULFATO 100 MCG/DOSE AEROSSOL ORAL FRASCO",
+   "controlType": 1
+  },
+  {
+   "code": 201,
+   "name": "SINVASTATINA 20 MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 207,
+   "name": "FENITOINA 100 MG COMPRIMIDO",
+   "controlType": 5
+  },
+  {
+   "code": 222,
+   "name": "PERMETRINA 10 MG/ML (1%) LOÇÃO CAPILAR FRASCO 60 ML",
+   "controlType": 1
+  },
+  {
+   "code": 223,
+   "name": "ANLODIPINO BESILATO 5MG",
+   "controlType": 1
+  },
+  {
+   "code": 224,
+   "name": "IVERMECTINA 6MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 227,
+   "name": "ENALAPRIL 10 MG",
+   "controlType": 1
+  },
+  {
+   "code": 230,
+   "name": "AZITROMICINA 500 MG COMPRIMIDO",
+   "controlType": 6
+  },
+  {
+   "code": 273,
+   "name": "GLICERINA ENEMA 12% 500ML SISTEMA ABERTO",
+   "controlType": 1
+  },
+  {
+   "code": 320,
+   "name": "RINGER LACTATO 500ML",
+   "controlType": 1
+  },
+  {
+   "code": 350,
+   "name": "LEVOTIROXINA 25 MCG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 363,
+   "name": "ATENOLOL 50 MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 365,
+   "name": "CARVEDILOL 6,25 MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 366,
+   "name": "ESPIRONOLACTONA 25 MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 368,
+   "name": "LOSARTANA POTASSICA  50 MG",
+   "controlType": 1
+  },
+  {
+   "code": 372,
+   "name": "IBUPROFENO GOTAS 50MG/ML SUSPENSÃO ORAL FRASCO 30ML",
+   "controlType": 1
+  },
+  {
+   "code": 381,
+   "name": "AMOXICILINA + CLAVULANATO DE POTASSIO 500 - 125MG - CP",
+   "controlType": 6
+  },
+  {
+   "code": 388,
+   "name": "CLOPIDOGREL 75MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 398,
+   "name": "CLONAZEPAM 2,5 MG/ML (0,25%) SOLUÇÃO ORAL GOTAS FRASCO 20 ML",
+   "controlType": 5
+  },
+  {
+   "code": 399,
+   "name": "CLONAZEPAM 2MG COMPRIMIDO",
+   "controlType": 5
+  },
+  {
+   "code": 414,
+   "name": "ESPIRONOLACTONA 100MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 483,
+   "name": "VARFARINA SODICA 5MG COMPRIMIDO ",
+   "controlType": 1
+  },
+  {
+   "code": 525,
+   "name": "LEVOFLOXACINO 500MG",
+   "controlType": 6
+  },
+  {
+   "code": 571,
+   "name": "NIMODIPINO 30MG",
+   "controlType": 1
+  },
+  {
+   "code": 576,
+   "name": "CARVEDILOL 12,5 MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 604,
+   "name": "CARBONATO DE CALCIO 500MG",
+   "controlType": 1
+  },
+  {
+   "code": 626,
+   "name": "MONONITRATO DE ISOSSORBIDA 20MG",
+   "controlType": 1
+  },
+  {
+   "code": 674,
+   "name": "CEFTRIAXONA 1G  (FRASCO-AMPOLA IM/EV)",
+   "controlType": 6
+  },
+  {
+   "code": 695,
+   "name": "METFORMINA CLORIDRATO 500 MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 757,
+   "name": "ADENOSINA 3MG/ML SOLUÇÃO INJETÁVEL 2ML",
+   "controlType": 1
+  },
+  {
+   "code": 771,
+   "name": "LORATADINA 1 MG/ML SOLUÇÃO ORAL FRASCO 100 ML",
+   "controlType": 1
+  },
+  {
+   "code": 796,
+   "name": "PEP - TENOFOVIR 300 MG + LAMIVUDINA 300MG",
+   "controlType": 6
+  },
+  {
+   "code": 818,
+   "name": "LIDOCAINA, CLORIDRATO 2% - FRASCO 5ML",
+   "controlType": 1
+  },
+  {
+   "code": 826,
+   "name": "PERMETRINA 50 MG/ML (5%) CREME OU LOCAO FRASCO 60 ML",
+   "controlType": 1
+  },
+  {
+   "code": 867,
+   "name": "CLINDAMICINA FOSFATO 600MG AMPOLA",
+   "controlType": 6
+  },
+  {
+   "code": 2169,
+   "name": "ACETILCISTEINA 100 MG/ML SOLUCAO INJETAVEL - AMPOLA 3 ML",
+   "controlType": 1
+  },
+  {
+   "code": 2173,
+   "name": "VALPROATO DE SODIO 500MG",
+   "controlType": 5
+  },
+  {
+   "code": 2817,
+   "name": "ACIDO FOSFORICO 37% (SERINGA 2,5 ML)A,",
+   "controlType": 1
+  },
+  {
+   "code": 2821,
+   "name": "ADESIVO DENTINA FOTOPOLIMERIZAVEL",
+   "controlType": 1
+  },
+  {
+   "code": 2824,
+   "name": "AGULHA GENGIVAL CURTA",
+   "controlType": 1
+  },
+  {
+   "code": 2825,
+   "name": "AGULHA GENGIVAL LONGA",
+   "controlType": 1
+  },
+  {
+   "code": 2941,
+   "name": "EUGENOL 20ML",
+   "controlType": 1
+  },
+  {
+   "code": 3249,
+   "name": "AGUA DESTILADA 10ML",
+   "controlType": 1
+  },
+  {
+   "code": 3274,
+   "name": "BOLSA DE COLOSTOMIA  ",
+   "controlType": 1
+  },
+  {
+   "code": 3536,
+   "name": "CARBAMAZEPINA 200 MG COMPRIMIDO",
+   "controlType": 5
+  },
+  {
+   "code": 3539,
+   "name": "CLORPROMAZINA CLORIDRATO 5 MG/ML SOLUCAO INJETAVEL AMP 5 ML",
+   "controlType": 5
+  },
+  {
+   "code": 3540,
+   "name": "DIAZEPAM 5 MG/ML SOLUÇÃO INJETÁVEL AMP. 2ML",
+   "controlType": 5
+  },
+  {
+   "code": 3542,
+   "name": "FENOBARBITAL 100 MG COMPRIMIDO",
+   "controlType": 5
+  },
+  {
+   "code": 3543,
+   "name": "FENOBARBITAL SÓDICO 100 MG/ML SOLUÇÃO INJETAVEL AMP 2 ML",
+   "controlType": 5
+  },
+  {
+   "code": 3546,
+   "name": "BETAMETASONA ACETATO 3 MG/ML +  FOSFATO DISSODICO 3MG/ML SUSPEN INJ 1 ML",
+   "controlType": 1
+  },
+  {
+   "code": 3548,
+   "name": "ACIDO ACETILSALICILICO 100 MG",
+   "controlType": 1
+  },
+  {
+   "code": 3552,
+   "name": "EPINEFRINA HEMITARTARATO 1 MG/ML SOLUÇÃO INJETÁVEL AMP 1 ML",
+   "controlType": 1
+  },
+  {
+   "code": 3555,
+   "name": "AMINOFILINA 24 MG/ML SOLUCAO INJETAVEL",
+   "controlType": 1
+  },
+  {
+   "code": 3557,
+   "name": "AMOXICILINA - SUSPENSAO ORAL 250MG/5ML FRASCO C/ 150 ML",
+   "controlType": 6
+  },
+  {
+   "code": 3563,
+   "name": "BICARBONATO SODIO 8,4% SOLUCAO INJETAVEL 10ML",
+   "controlType": 1
+  },
+  {
+   "code": 3565,
+   "name": "BROMETO DE IPRATRÓPIO 0,25MG/ML SOL. INALATÓRIA ",
+   "controlType": 1
+  },
+  {
+   "code": 3571,
+   "name": "CAPTOPRIL 25MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 3572,
+   "name": "CARBONATO DE LITIO 300MG COMPRIMIDO",
+   "controlType": 5
+  },
+  {
+   "code": 3574,
+   "name": "CLORETO DE POTASSIO 19,1% SOLUCAO INJETAVEL AMPOLA 10 ML",
+   "controlType": 1
+  },
+  {
+   "code": 3575,
+   "name": "CLORETO DE SODIO 200 MG/ML (20% - 3,4 MEQ/ML) SOLUCAO INJETAVEL AMP 10 ML",
+   "controlType": 1
+  },
+  {
+   "code": 3580,
+   "name": "CLORPROMAZINA CLORIDRATO 100MG COMPRIMIDO",
+   "controlType": 5
+  },
+  {
+   "code": 3581,
+   "name": "CLORPROMAZINA 25MG COMPRIMIDO",
+   "controlType": 5
+  },
+  {
+   "code": 3587,
+   "name": "LANATOSIDEO C 0,2 MG/ML SOLUÇÃO INJETAVEL AMP 2 ML",
+   "controlType": 1
+  },
+  {
+   "code": 3588,
+   "name": "DEXAMETASONA 01 MG CREME",
+   "controlType": 1
+  },
+  {
+   "code": 3593,
+   "name": "DIGOXINA 0,25 MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 3596,
+   "name": "DOPAMINA CLORIDRATO 5 MG/ML SOLUÇÃO INJETAVEL AMP 10 ML",
+   "controlType": 1
+  },
+  {
+   "code": 3600,
+   "name": "FUROSEMIDA 10 MG/ML SOLUCAO INJETAVEL AMP 2 ML",
+   "controlType": 1
+  },
+  {
+   "code": 3601,
+   "name": "FUROSEMIDA 40 MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 3603,
+   "name": "GLICOSE 50% 10ML  INJETAVEL",
+   "controlType": 1
+  },
+  {
+   "code": 3604,
+   "name": "GLUCONATO DE CALCIO 10% 10ML INJETAVEL",
+   "controlType": 1
+  },
+  {
+   "code": 3607,
+   "name": "HALOPERIDOL 5MG/ML SOLUCAO INJETAVEL AMP 1 ML",
+   "controlType": 5
+  },
+  {
+   "code": 3609,
+   "name": "HIDROCORTISONA SUCCINATO SODICO 500 MG PO PARA SOLUÇÃO INJETAVEL FAM",
+   "controlType": 1
+  },
+  {
+   "code": 3610,
+   "name": "HIDROXIDO DE ALUMINIO 60 MG/ML - 240 ML - SUSPENSÃO",
+   "controlType": 1
+  },
+  {
+   "code": 3616,
+   "name": "ISOSSORBIDA 5 MG COMPRIMIDO SUBLINGUAL",
+   "controlType": 1
+  },
+  {
+   "code": 3621,
+   "name": "LIDOCAINA CLORIDRATO 20 MG/ML (2%) GEL BISNAGA 30 G",
+   "controlType": 1
+  },
+  {
+   "code": 3622,
+   "name": "LIDOCAINA CLORIDRATO 20 MG/ML (2%) SOLUÇÃO INJETAVEL FAM 20 ML",
+   "controlType": 1
+  },
+  {
+   "code": 3626,
+   "name": "METOCLOPRAMIDA10 MG",
+   "controlType": 1
+  },
+  {
+   "code": 3628,
+   "name": "METRONIDAZOL 250 MG COMPRIMIDO",
+   "controlType": 2
+  },
+  {
+   "code": 3641,
+   "name": "PREDNISONA 20 MG ",
+   "controlType": 1
+  },
+  {
+   "code": 3642,
+   "name": "PREDNISONA 5 MG ",
+   "controlType": 1
+  },
+  {
+   "code": 3643,
+   "name": "PROMETAZINA / FENERGAN 25MG/ML 2ML INJETAVEL",
+   "controlType": 1
+  },
+  {
+   "code": 3646,
+   "name": "SAIS PARA REIDRATAÇÃO ORAL PO PARA SOLUÇÃO ORAL",
+   "controlType": 1
+  },
+  {
+   "code": 3658,
+   "name": "SULFATO DE MAGNESIO 50% SOL INJ 10ML",
+   "controlType": 1
+  },
+  {
+   "code": 3659,
+   "name": "TERBUTALINA 0,5 MG/ML SOLUCAO INJETAVEL AMP 1 ML",
+   "controlType": 1
+  },
+  {
+   "code": 3667,
+   "name": "(NÃO USAR) ---  VITAMINA B1 100MG INJETAVEL",
+   "controlType": 1
+  },
+  {
+   "code": 3669,
+   "name": "VITAMINAS DO COMPLEXO B  ( B1 4MG+B2  1MG + B6 2 MG+ B6 20 MG + B5 3 MG) AMP 1 ML",
+   "controlType": 1
+  },
+  {
+   "code": 3692,
+   "name": "METILDOPA 250 MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 3727,
+   "name": "CEFALEXINA 500MG COMPRIMIDO",
+   "controlType": 2
+  },
+  {
+   "code": 3739,
+   "name": "MANITOL 20 % 250ML  SOL INJ SISTEMA FECHADO",
+   "controlType": 1
+  },
+  {
+   "code": 5051,
+   "name": "FENITOINA SODICA 50MG/ML SOLUÇÃO INJETAVEL AMP 5 ML",
+   "controlType": 5
+  },
+  {
+   "code": 5450,
+   "name": "ACIDOS GRAXOS ESSENCIAIS (AGE) + VITAMINAS A E E, FRASCO 100 ML",
+   "controlType": 1
+  },
+  {
+   "code": 6717,
+   "name": "PEP - ZIDOVUDINA (AZT) 10 MG/ML SOLUCAO INJETAVEL",
+   "controlType": 1
+  },
+  {
+   "code": 6732,
+   "name": "PEP - LAMIVUDINA 10 MG/ML",
+   "controlType": 1
+  },
+  {
+   "code": 6734,
+   "name": "PEP - NEVIRAPINA 10 MG/ML",
+   "controlType": 1
+  },
+  {
+   "code": 6738,
+   "name": "FLUCONAZOL 150 MG CAPSULA",
+   "controlType": 1
+  },
+  {
+   "code": 8168,
+   "name": "HIDROCLOROTIAZIDA 25MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 8210,
+   "name": "CIPROFLOXACINA 500 MG, COMPRIMIDO",
+   "controlType": 6
+  },
+  {
+   "code": 8211,
+   "name": "CLARITROMICINA 500 MG COMPRIMIDO",
+   "controlType": 2
+  },
+  {
+   "code": 8215,
+   "name": "NISTATINA  100.000 UI/ML SUSPENSAO ORAL FRASCO 50 ML",
+   "controlType": 1
+  },
+  {
+   "code": 8307,
+   "name": "AMBROXOL CLORIDRATO DE - ADULTO 30 MG 5ML",
+   "controlType": 1
+  },
+  {
+   "code": 8308,
+   "name": "AMIODARONA 50 MG/ML SOLUCAO INJETAVEL AMP 3ML.",
+   "controlType": 1
+  },
+  {
+   "code": 8309,
+   "name": "BICARBONATO DE SÓDIO 8,4% 250 ML",
+   "controlType": 1
+  },
+  {
+   "code": 8311,
+   "name": "CEFAZOLINA 1G SOLUÇÃO INJETÁVEL",
+   "controlType": 6
+  },
+  {
+   "code": 8318,
+   "name": "ENALAPRIL 20 MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 8321,
+   "name": "GENTAMICINA 80 MG SOLUÇÃO INJETÁVEL",
+   "controlType": 6
+  },
+  {
+   "code": 8322,
+   "name": "HEPARINA SODICA 5000 UI AMPOLAS COM 025 ML INJETÁVEL",
+   "controlType": 1
+  },
+  {
+   "code": 8323,
+   "name": "HIDROCORTISONA SUCCINATO SODICO 100 MG PO PARA SOLUÇÃO INJETAVEL FAM",
+   "controlType": 1
+  },
+  {
+   "code": 8325,
+   "name": "ISOSSORBIDA MONONITRATO 10 MG/ML SOLUÇÃO INJETAVEL AMP 1 ML",
+   "controlType": 1
+  },
+  {
+   "code": 8326,
+   "name": "METILPREDNISOLONA 500 MG SOLUÇÃO INJETÁVEL",
+   "controlType": 1
+  },
+  {
+   "code": 8327,
+   "name": "NITROPRUSSETO DE SODIO 50 MG SOLUÇÃO INJETÁVEL",
+   "controlType": 1
+  },
+  {
+   "code": 8328,
+   "name": "NOREPINEFRINA HEMITARTARATO 2 MG/ML SOLUÇÃO INJETÁVEL AMP 4 ML",
+   "controlType": 1
+  },
+  {
+   "code": 8341,
+   "name": "MORFINA SULFATO 1 MG/ML SOLUÇÃO INJETAVEL AMP 2 ML",
+   "controlType": 5
+  },
+  {
+   "code": 8342,
+   "name": "MORFINA SULFATO 10 MG/ML SOLUÇÃO INJETAVEL AMP 1 ML",
+   "controlType": 5
+  },
+  {
+   "code": 8479,
+   "name": "CARVÃO ATIVADO EM PÓ, PT 50GR",
+   "controlType": 1
+  },
+  {
+   "code": 8695,
+   "name": "CEFTRIAXONA SÓDICA 500 MG PO PARA SOLUÇÃO INJETAVEL IM",
+   "controlType": 2
+  },
+  {
+   "code": 9029,
+   "name": "PEP - RALTEGRAVIR (RAL) 100 MG SACHÊ",
+   "controlType": 1
+  },
+  {
+   "code": 9033,
+   "name": "OXIDO DE ZINCO 150 A 250 MG/G + RETINOL (VIT. A) + COLECALCIFEROL (VIT D) POMADA BISNAGA 45G",
+   "controlType": 1
+  },
+  {
+   "code": 9034,
+   "name": "OLEO MINERAL FRASCO 100 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9100,
+   "name": "NIFEDIPINO RETARD 20 MG",
+   "controlType": 1
+  },
+  {
+   "code": 9121,
+   "name": "ALOPURINOL 100 MG",
+   "controlType": 1
+  },
+  {
+   "code": 9146,
+   "name": "BENZILPENICILINA BENZATINA 600.000 UI PÓ PARA SUSPENSÃO INJETÁVEL",
+   "controlType": 6
+  },
+  {
+   "code": 9150,
+   "name": "CETOCONAZOL 20 MG/G (2%) CREME",
+   "controlType": 1
+  },
+  {
+   "code": 9164,
+   "name": "BENZILPENICILINA BENZATINA 1.200.000 UI PÓ PARA SUSPENSÃO INJETÁVEL",
+   "controlType": 6
+  },
+  {
+   "code": 9170,
+   "name": "CLARITROMICINA 50 MG/ML PÓ PARA SUSPENSÃO ORAL FRASCO 60 ML",
+   "controlType": 2
+  },
+  {
+   "code": 9181,
+   "name": "CLORANFENICOL 5MG/G+RETINOL,ACETATO 10000UI/G+AMINOACIDOS 25MG/G+METIONINA 5MG/G POMADA OFTALMICA",
+   "controlType": 6
+  },
+  {
+   "code": 9186,
+   "name": "PEP - DOLUTEGRAVIR 50 MG (DTG)",
+   "controlType": 1
+  },
+  {
+   "code": 9188,
+   "name": "ENOXAPARINA SODICA 40 MG (EQUIVALENTE A 100 MG/ML) SOLUÇÃO INJETÁVEL SERINGA 0,4 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9189,
+   "name": "ESCOPOLAMINA 10 MG/ML SOLUÇÃO ORAL GOTAS",
+   "controlType": 1
+  },
+  {
+   "code": 9190,
+   "name": "ESCOPOLAMINA 4,59 MG/ML + DIPIRONA SODICA 333,4 MG/ML SOLUÇÃO ORAL GOTAS",
+   "controlType": 1
+  },
+  {
+   "code": 9220,
+   "name": "CLORETO DE SODIO 9 MG/ML (0,9% - 0,154 MEQ/ML) SOL INJ SIST FECHADO 250 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9241,
+   "name": "DEXAMETASONA 0,5MG/5ML SOLUÇÃO ORAL FRASCO 120 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9280,
+   "name": "DEXCLORFENIRAMINA MALEATO 0,4 MG/ML SOLUÇÃO ORAL FRASCO 100 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9302,
+   "name": "DIPIRONA SODICA 500 MG/ML SOLUÇÃO ORAL GOTAS",
+   "controlType": 1
+  },
+  {
+   "code": 9303,
+   "name": "DIPIRONA SODICA 500 MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 9304,
+   "name": "ENALAPRIL MALEATO 5 MG COMPRIMIDO",
+   "controlType": 1
+  },
+  {
+   "code": 9306,
+   "name": "ENOXAPARINA SODICA 60 MG (EQUIVALENTE A 100 MG/ML) SOLUÇÃO INJETÁVEL SERINGA 0,6 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9323,
+   "name": "INSULINA HUMANA NPH100 UI/ML SUSPENSAO INJETAVEL FAM 10 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9324,
+   "name": "INSULINA HUMANA REGULAR 100 UI/ML SUSPENSÃO INJETAVEL FAM 10 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9327,
+   "name": "VALPROATO DE SODIO 50 MG/ML SOLUCAO ORAL OU XAROPE FRASCO 100 ML",
+   "controlType": 5
+  },
+  {
+   "code": 9400,
+   "name": "CLORETO DE SODIO 9 MG/ML (0,9% - 0,154 MEQ/ML) SOL INJ SIST FECHADO 500 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9460,
+   "name": "CLORETO DE SODIO 9 MG/ML (0,9% - 0,154 MEQ/ML) SOL INJETAVEL AMP. 10ML",
+   "controlType": 1
+  },
+  {
+   "code": 9481,
+   "name": "AMICACINA SULFATO 250 MG/ML SOLUCAO INJETAVEL AMP 2 ML",
+   "controlType": 6
+  },
+  {
+   "code": 9680,
+   "name": "PROPOFOL 10MG/ML 50 ML - NAO PADRAO",
+   "controlType": 1
+  },
+  {
+   "code": 9684,
+   "name": "FLUMAZENIL 0,1MG/ML SOLUÇÃO INJETÁVEL AMP. 5ML",
+   "controlType": 5
+  },
+  {
+   "code": 9688,
+   "name": "ONDANSETRONA CLORIDRATO 2MG/ML SOLUCAO INJETAVEL AMP 4ML",
+   "controlType": 1
+  },
+  {
+   "code": 9689,
+   "name": "METOCLOPRAMIDA 5 MG/ML SOLUCAO INJETAVEL AMP. 2ML",
+   "controlType": 1
+  },
+  {
+   "code": 9692,
+   "name": "DIMENIDRINATO 3MG/ML+PIRIDOXINA CLORIDRATO(VITB6) 5MG/ML+GLICOSE 100MG/ML+FRUTOSE 100MG/ML  SOL.INJ.AM 10ML IV",
+   "controlType": 1
+  },
+  {
+   "code": 9693,
+   "name": "CETOPROFENO 100 MG PO PARA SOLUCAO INJETAVEL FRASCO AMPOLA I.V",
+   "controlType": 1
+  },
+  {
+   "code": 9695,
+   "name": "ATROPINA SULFATO 0,25 MG/ML SOLUCAO INJETAVEL AMP. 1ML",
+   "controlType": 1
+  },
+  {
+   "code": 9697,
+   "name": "DIPIRONA SODICA 500 MG/ML SOLUCAO INJETAVEL AMP. 2ML",
+   "controlType": 1
+  },
+  {
+   "code": 9701,
+   "name": "ESCOPOLAMINA 20MG/ML SOLUÇÃO INJETAVEL AMP 1 ML ",
+   "controlType": 1
+  },
+  {
+   "code": 9702,
+   "name": "SIMETICONA 75MG/ML FRASCO",
+   "controlType": 1
+  },
+  {
+   "code": 9709,
+   "name": "ACIDO ASCORBICO (VIT C) 100 MG/ML SOLUÇÃO INJETAVEL AMP 5 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9712,
+   "name": "CEFTRIAXONA SODICA PO PARA SOLUÇÃO INJETAVEL 1 G IV",
+   "controlType": 6
+  },
+  {
+   "code": 9714,
+   "name": "CETOPROFENO 50 MG/ML SOLUÇÃO INJETAVEL AMP. 2 ML IM",
+   "controlType": 1
+  },
+  {
+   "code": 9719,
+   "name": "DOBUTAMINA CLORIDRATO 12,5 MG/ML SOLUÇÃO INJETAVEL AMP. 20 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9720,
+   "name": "ESCOPOLAMINA 4 MG/ML + DIPIRONA 500 MG/ML SOLUÇÃO INJETÁVEL AMP. 5 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9722,
+   "name": "HIDRALAZINA CLORIDRATO 20 MG/ML SOLUÇÃO INJETAVEL AMP. 1 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9725,
+   "name": "LIDOCAINA CLOR 20 MG/ML (2%) + EPINEFRINA HEMITART 0,0091 MG/ML (EPINEFRINA 0,005MG/ML) SOL INJ FAM 20 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9727,
+   "name": "METOPROLOL TARTARATO 1 MG/ML SOLUÇÃO INJETAVEL AMP. 5 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9729,
+   "name": "OCITOCINA 5 UI/ML SOLUÇÃO INJETAVEL AMP. 1 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9730,
+   "name": "OMEPRAZOL SODICO 40 MG PO PARA SOLUÇÃO INJETAVEL FAM + DILUENTE",
+   "controlType": 1
+  },
+  {
+   "code": 9733,
+   "name": "SULFATO DE MAGNESIO 10% SOL INJ 10MLL",
+   "controlType": 1
+  },
+  {
+   "code": 9734,
+   "name": "SUXAMETONIO CLORETO 100 MG PARA SOLUÇÃO INJETAAVEL FAM",
+   "controlType": 1
+  },
+  {
+   "code": 9736,
+   "name": "VASOPRESSINA 20 UI/ML SOLUÇÃO INJETAVEL AMP. 1 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9746,
+   "name": "HIDRALAZINA 25MG",
+   "controlType": 1
+  },
+  {
+   "code": 9747,
+   "name": "MEROPENEM 1G",
+   "controlType": 1
+  },
+  {
+   "code": 9750,
+   "name": "NITRATO DE PRATA - COLIRIO",
+   "controlType": 1
+  },
+  {
+   "code": 9751,
+   "name": "PANCURONIO BROMETO 2 MG/ML - 2 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9752,
+   "name": "PAPAINA 10% GEL",
+   "controlType": 1
+  },
+  {
+   "code": 9753,
+   "name": "PARACETAMOL 750MG",
+   "controlType": 1
+  },
+  {
+   "code": 9754,
+   "name": "PEROXIDO DE HIDROGENIO (AGUA OXIGENADA) 10 VOL ",
+   "controlType": 1
+  },
+  {
+   "code": 9755,
+   "name": "POLIESTIRENO SULFONATO CALCIO 900MG/G",
+   "controlType": 1
+  },
+  {
+   "code": 9756,
+   "name": "PREDNISOLONA FOSF SOD 3MG/ML 120ML",
+   "controlType": 1
+  },
+  {
+   "code": 9758,
+   "name": "CLORETO DE POTASSIO 60 MG/ML SOLUÇÃO ORAL 100 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9763,
+   "name": "DIPRO + FOSF DISSODICO BETAMETASONA 5 MG/ML + 2 MG/ML",
+   "controlType": 1
+  },
+  {
+   "code": 9764,
+   "name": "AMICACINA 50MG/ML 2 ML",
+   "controlType": 6
+  },
+  {
+   "code": 9765,
+   "name": "AMPICILINA 1G",
+   "controlType": 6
+  },
+  {
+   "code": 9766,
+   "name": "BENZILPENICILINA POTASSICA 5.000.000 UI",
+   "controlType": 6
+  },
+  {
+   "code": 9767,
+   "name": "CEFEPIMA 1G",
+   "controlType": 6
+  },
+  {
+   "code": 9768,
+   "name": "CIPROFLOXACINO 200 MG EV - BOLSA",
+   "controlType": 6
+  },
+  {
+   "code": 9770,
+   "name": "CLARITROMICINA 500 MG PO INJ",
+   "controlType": 6
+  },
+  {
+   "code": 9771,
+   "name": "COLAGENASE 0,6 U/G + CLORANFENICOL 0,01G/G",
+   "controlType": 6
+  },
+  {
+   "code": 9772,
+   "name": "FLUCONAZOL 2MG/ML SOL INJ 100ML - BOLSA",
+   "controlType": 1
+  },
+  {
+   "code": 9773,
+   "name": "LEVOFLOXACINO 5MG/ML 100ML INJETÁVEL",
+   "controlType": 6
+  },
+  {
+   "code": 9774,
+   "name": "OXACILINA SODICA 500MG",
+   "controlType": 6
+  },
+  {
+   "code": 9775,
+   "name": "DIAZEPAM 10 MG",
+   "controlType": 5
+  },
+  {
+   "code": 9776,
+   "name": "PIPERACILINA 4G + TAZOBACTAM 500MG",
+   "controlType": 1
+  },
+  {
+   "code": 9777,
+   "name": "VANCOMICINA 500MG",
+   "controlType": 6
+  },
+  {
+   "code": 9780,
+   "name": "ACICLOVIR 250MG FR",
+   "controlType": 1
+  },
+  {
+   "code": 9781,
+   "name": "ACIDO TRANEXANICO 50MG/ML 5ML",
+   "controlType": 1
+  },
+  {
+   "code": 9782,
+   "name": "ALBUMINA HUMANA 20% 50ML",
+   "controlType": 1
+  },
+  {
+   "code": 9783,
+   "name": "ALCOOL 70% 100 ALMOTOLIA",
+   "controlType": 1
+  },
+  {
+   "code": 9784,
+   "name": "ETOMIDATO 2MG/ML -10 ML",
+   "controlType": 5
+  },
+  {
+   "code": 9787,
+   "name": "BENZILPENICILINA PROCAINA 300.000 UI + BENZILPENICILINA POTASSICA 100.000 UI ",
+   "controlType": 6
+  },
+  {
+   "code": 9789,
+   "name": "FENTANILA CITRATO 50 MCG/ML 10ML",
+   "controlType": 5
+  },
+  {
+   "code": 9791,
+   "name": "FLUOXETINA 20MG",
+   "controlType": 5
+  },
+  {
+   "code": 9792,
+   "name": "HALOPERIDOL DECANOATO 50MG/ML (SOB AUTORIZAÇÃO)",
+   "controlType": 5
+  },
+  {
+   "code": 9793,
+   "name": "HALOPERIDOL 5MG",
+   "controlType": 5
+  },
+  {
+   "code": 9796,
+   "name": "LEVOMEPROMAZINA 4% (40MG/ML) SOL ORAL ",
+   "controlType": 5
+  },
+  {
+   "code": 9798,
+   "name": "MIDAZOLAM 15MG/3ML",
+   "controlType": 5
+  },
+  {
+   "code": 9799,
+   "name": "MIDAZOLAM  50MG/10ML",
+   "controlType": 5
+  },
+  {
+   "code": 9802,
+   "name": "NALOXONA 0.4 MG/ML 1 ML/ NARCAN 0.4MG 1 ML",
+   "controlType": 1
+  },
+  {
+   "code": 9803,
+   "name": "OXIBUPROCAINA SOLUÇÃO OFTALMICA FR 10ML",
+   "controlType": 5
+  },
+  {
+   "code": 9804,
+   "name": "PERICIAZINA 4% GOTAS PEDIATRICAS FR 20ML",
+   "controlType": 1
+  },
+  {
+   "code": 9805,
+   "name": "PROPOFOL 10MG/ML 20ML",
+   "controlType": 5
+  },
+  {
+   "code": 9806,
+   "name": "QUETIAPINA 100 MG",
+   "controlType": 5
+  },
+  {
+   "code": 9807,
+   "name": "RISPERIDONA 2MG ",
+   "controlType": 5
+  },
+  {
+   "code": 9808,
+   "name": "SERTRALINA 50MG",
+   "controlType": 5
+  },
+  {
+   "code": 9809,
+   "name": "TRAMADOL CLORIDRATO 50MG/ML 2ML",
+   "controlType": 5
+  },
+  {
+   "code": 9811,
+   "name": "AGUA DESTILADA 500ML - BOLSA",
+   "controlType": 1
+  },
+  {
+   "code": 9812,
+   "name": "ALTEPLASE 50MG/50ML",
+   "controlType": 1
+  },
+  {
+   "code": 9815,
+   "name": "METRONIDAZOL 500MG SOL INJETAVEL",
+   "controlType": 6
+  },
+  {
+   "code": 9817,
+   "name": "OXITOCINA 5UI/ML INJETAVEL",
+   "controlType": 1
+  },
+  {
+   "code": 9820,
+   "name": "BIPERIDENO / AKINETON 5MG/1 ML INJ",
+   "controlType": 5
+  },
+  {
+   "code": 9821,
+   "name": "CLORETO DE SODIO 0.9% 1000ML  SOL INJ         ",
+   "controlType": 1
+  },
+  {
+   "code": 9822,
+   "name": "CLORETO DE SODIO 0.9% 100ML SOL INJ SISTEMA ",
+   "controlType": 1
+  },
+  {
+   "code": 9823,
+   "name": "CLORIDRATO ESCETAMINA 50MG/ML 10ML ",
+   "controlType": 5
+  },
+  {
+   "code": 9825,
+   "name": "GLICOSE 5% 1000ML SOL INJ SISTEMA FECHADO ",
+   "controlType": 1
+  },
+  {
+   "code": 9826,
+   "name": "GLICOSE 5 % 500 ML - SISTEMA FECHADO       ",
+   "controlType": 1
+  },
+  {
+   "code": 9827,
+   "name": "GLICOSE 5 % 250 ML - SISTEMA FECHADO ",
+   "controlType": 1
+  },
+  {
+   "code": 10233,
+   "name": "PEP - DOLUTEGRAVIR 5 MG (DTG)",
+   "controlType": 1
+  }
+ ]
+}
