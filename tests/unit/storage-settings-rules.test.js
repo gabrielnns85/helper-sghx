@@ -9,8 +9,8 @@ const queueRefresh = (patch = {}) => ({ ...DEFAULT_SETTINGS.queueRefresh, queue:
 const paths = (errors) => errors.map((e) => e.path);
 
 describe('limites', () => {
-  it('intervalo de 30 s a 360 s', () => {
-    expect(MIN_INTERVAL_SEC).toBe(30);
+  it('intervalo de 15 s a 360 s', () => {
+    expect(MIN_INTERVAL_SEC).toBe(15);
     expect(MAX_INTERVAL_SEC).toBe(360);
   });
 });
@@ -26,14 +26,14 @@ describe('validateSetting', () => {
     expect(validateSetting('chaveSemRegra', { qualquer: 1 })).toEqual([]);
   });
 
-  it.each([30, 45, 360])('aceita intervalo de %i s', (intervalSec) => {
+  it.each([15, 30, 45, 360])('aceita intervalo de %i s', (intervalSec) => {
     expect(validateSetting('queueRefresh', queueRefresh({ intervalSec }))).toEqual([]);
   });
 
-  it.each([29, 361, 0, -30, 30.5])('recusa intervalo de %s s', (intervalSec) => {
+  it.each([14, 361, 0, -15, 15.5])('recusa intervalo de %s s', (intervalSec) => {
     const errors = validateSetting('queueRefresh', queueRefresh({ intervalSec }));
     expect(paths(errors)).toEqual(['queueRefresh.intervalSec']);
-    expect(errors[0].message).toMatch(/30.*360/);
+    expect(errors[0].message).toMatch(/15.*360/);
   });
 
   it('fila conhecida é aceita, ligada ou desligada', () => {

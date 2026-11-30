@@ -103,7 +103,7 @@ describe('regras de valor (settings-rules.js)', () => {
   const queueRefresh = (patch) => ({ ...DEFAULT_SETTINGS.queueRefresh, ...patch });
 
   it('set recusa valor fora das regras, com a mensagem da regra, e não grava nada', async () => {
-    await expect(settings.set({ queueRefresh: queueRefresh({ intervalSec: 10 }) })).rejects.toThrow(/30.*360/);
+    await expect(settings.set({ queueRefresh: queueRefresh({ intervalSec: 10 }) })).rejects.toThrow(/15.*360/);
     expect(area.set).not.toHaveBeenCalled();
   });
 

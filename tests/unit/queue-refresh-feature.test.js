@@ -288,3 +288,38 @@ describe('queue-refresh: falhas', () => {
     expect(t.refresh).toHaveBeenCalled();
   });
 });
+
+describe('queue-refresh: intervalo vem da configuração', () => {
+  it('usa o intervalo configurado (15 s), não o padrão de 30 s', async () => {
+    const t = await setup({ cfg: config({ intervalSec: 15 }) });
+    await t.tick(14_000);
+    expect(t.refresh).not.toHaveBeenCalled();
+    await t.tick(1000);
+    expect(t.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('mudar o intervalo na configuração vale no próximo ciclo, sem recarregar a página', async () => {
+    const t = await setup();
+    await t.tick(INTERVAL);
+    t.setConfig(config({ intervalSec: 15 }));
+    await t.tick(15_000);
+    expect(t.refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it('sem intervalo válido na configuração, usa o padrão de 30 s', async () => {
+    const t = await setup({ cfg: config({ intervalSec: undefined }) });
+    await t.tick(INTERVAL - 1000);
+    expect(t.refresh).not.toHaveBeenCalled();
+    await t.tick(1000);
+    expect(t.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('o alerta de "2× o intervalo" acompanha o intervalo configurado', async () => {
+    const t = await setup({ cfg: config({ intervalSec: 15 }) });
+    addOpenModal();
+    await t.tick(29_000);
+    expect(t.ui.activeErrors()).toHaveLength(0);
+    await t.tick(2000);
+    expect(t.ui.activeErrors()).toHaveLength(1);
+  });
+});
