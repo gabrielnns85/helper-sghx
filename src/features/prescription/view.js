@@ -6,6 +6,7 @@ import { isArmed } from './selection.js';
 
 const HINT = 'Clique para armar; depois lance tudo de uma vez. A extensão só preenche: confira e salve no SGHx.';
 const EMPTY = 'Nenhum medicamento na lista. Monte a sua em Configurações › Prescrição.';
+const INVALID = 'A sua lista salva ficou inválida e foi ignorada. Corrija em Configurações › Prescrição.';
 const GROUPS = Object.freeze([
   Object.freeze({ mode: 'local', title: 'Uso local (Farmácia Básica)' }),
   Object.freeze({ mode: 'home', title: 'Domiciliar (receita para casa)' }),
@@ -28,7 +29,7 @@ const matches = (med, query) => !query || normalizeText(`${med.label} ${med.name
  * @param {Element} el contêiner da seção
  * @param {{ onToggle: (id: string) => void, onKit: (id: string) => void, onLaunch: () => void, onClear: () => void }} handlers
  * @returns {(state: { medications: ReadonlyArray<object>, kits: ReadonlyArray<object>, selection: ReadonlyArray<string>,
- *   running: boolean, results: ReadonlyArray<object>, result: string }) => void} pinta o estado
+ *   invalidList: boolean, running: boolean, results: ReadonlyArray<object>, result: string }) => void} pinta o estado
  */
 export function mountView(el, { onToggle, onKit, onLaunch, onClear }) {
   const doc = el.ownerDocument;
@@ -73,7 +74,10 @@ export function mountView(el, { onToggle, onKit, onLaunch, onClear }) {
   }
 
   function paintList(state) {
-    if (!state.medications.length) { list.replaceChildren(make('p', { 'data-role': 'empty' }, EMPTY)); return; }
+    if (!state.medications.length) {
+      list.replaceChildren(make('p', { 'data-role': 'empty' }, state.invalidList ? INVALID : EMPTY));
+      return;
+    }
     list.replaceChildren(...GROUPS.map(({ mode, title }) => {
       const meds = state.medications.filter((m) => m.mode === mode);
       if (!meds.length) return null;

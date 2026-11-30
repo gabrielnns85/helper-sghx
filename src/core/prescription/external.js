@@ -2,7 +2,7 @@
 // domiciliar, sem estoque. O combo aceita texto livre e a posologia é um campo de texto simples.
 import { DomHelperError, isVisible, requireElement, setFieldValue } from '../dom/index.js';
 import { ROUTES } from './routes.js';
-import { assertNotListed, chooseMedication, fillPosology, insertRow, isListed, prescriptionModal, setQuantity } from './rows.js';
+import { assertNotListed, chooseMedication, fillPosology, insertRow, listedState, prescriptionModal, setQuantity } from './rows.js';
 
 const EXTERNAL = Object.freeze({
   tab: '#TabPrescricaoMedicamento_2',
@@ -60,10 +60,13 @@ export async function addExternalItem(medication, { bridge, root = document, tim
 }
 
 /**
- * O medicamento (pelo nome exibido) já está na grade de externos? Para pular em vez de duplicar.
+ * Situação do medicamento (pelo nome exibido) na grade de externos: 'none', 'complete' ou 'incomplete'.
+ * Para pular o que já foi prescrito sem tomar uma linha pela metade como pronta.
  * @param {string} name
  * @param {{ root?: Document }} [opts]
+ * @returns {'none' | 'complete' | 'incomplete'}
  */
-export function isListedExternal(name, { root = document } = {}) {
-  return isListed(prescriptionModal(root), EXTERNAL.grid, name);
+export function listedExternalState(name, { root = document } = {}) {
+  const where = { grid: EXTERNAL.grid, quantity: EXTERNAL.quantity, original: POSOLOGY.original };
+  return listedState(prescriptionModal(root), where, name);
 }

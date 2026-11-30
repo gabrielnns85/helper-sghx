@@ -34,10 +34,29 @@ export function prescriptionModal(root) {
 const displayedMedication = (row) => row.querySelector(MEDICATION_TEXT)?.value.trim() ?? '';
 const sameMedication = (a, b) => normalizeText(a) === normalizeText(b);
 
-/** O medicamento já está na grade (de uma rodada anterior ou do médico)? */
-export function isListed(modal, grid, name) {
+/** Linhas da grade com o medicamento (de uma rodada anterior ou do médico). */
+function listedRows(modal, grid, name) {
   const tbody = requireElement(modal, grid, 'Grade da prescrição');
-  return [...tbody.children].some((row) => sameMedication(displayedMedication(row), name));
+  return [...tbody.children].filter((row) => sameMedication(displayedMedication(row), name));
+}
+
+/** O medicamento já está na grade? */
+export const isListed = (modal, grid, name) => listedRows(modal, grid, name).length > 0;
+
+/**
+ * Situação do medicamento na grade: 'none' (não está), 'complete' (com quantidade e posologia) ou
+ * 'incomplete' (linha pela metade, ex.: uma rodada que falhou: nunca contar como já prescrito).
+ * @param {{ grid: string, quantity: string, original: string }} where seletores da aba e atributo da posologia
+ * @returns {'none' | 'complete' | 'incomplete'}
+ */
+export function listedState(modal, { grid, quantity, original }, name) {
+  const rows = listedRows(modal, grid, name);
+  if (!rows.length) return 'none';
+  const complete = (row) => {
+    const dosage = row.getAttribute(original)?.trim() ?? '';
+    return Number(row.querySelector(quantity)?.value.replace(/\D/g, '') || 0) > 0 && dosage !== '' && dosage !== '.';
+  };
+  return rows.every(complete) ? 'complete' : 'incomplete';
 }
 
 /** Não duplica: o medicamento já estar na grade é erro. */

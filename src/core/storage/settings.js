@@ -135,6 +135,18 @@ export function createSettings({
       });
     },
 
+    /**
+     * Chaves que estavam salvas mas foram descartadas por não passarem nas regras (vale o padrão no lugar).
+     * Para avisar o médico quando, por exemplo, a lista dele ficou inválida depois de uma atualização.
+     * @returns {Promise<string[]>}
+     */
+    async ignoredKeys() {
+      const { [STORAGE_KEY]: saved } = await serial(() => area.get(STORAGE_KEY));
+      if (!isObject(saved)) return [];
+      const valid = validSaved(saved);
+      return Object.keys(saved).filter((key) => !Object.hasOwn(valid, key));
+    },
+
     /** Apaga tudo o que foi salvo: voltam a valer os padrões (inclusive padrões futuros). */
     async reset() {
       await serial(async () => {

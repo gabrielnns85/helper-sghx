@@ -16,7 +16,10 @@ const DONE = new Set(['ok', 'skipped']);
 
 const RESULT = Object.freeze({
   running: 'Preenchendo a Prescrição…',
-  filled: 'Preenchido. Confira e salve a Prescrição.',
+  filled: (skipped) => `Preenchido${skipped ? ` (${skipped} já estava${skipped > 1 ? 'm' : ''} na Prescrição)` : ''}. `
+    + 'Confira e salve a Prescrição.',
+  invalidList: 'A sua lista salva de prescrição ficou inválida (ex.: um medicamento mudou no SGHx) e foi ignorada. '
+    + 'Corrija em Configurações › Prescrição.',
   notOpened: (error) => `Não abriu a Prescrição: ${error} Nada foi preenchido.`,
   stopped: (label) => `Parou em "${label}". Nada foi salvo. O que já entrou ficou preenchido na Prescrição `
     + '(pode haver linha incompleta): não salve sem conferir; complete, exclua ou saia sem salvar.',
@@ -31,6 +34,7 @@ export function createPrescriptionFeature({ root = document, timeout } = {}) {
     medications: DEFAULT_SETTINGS.prescription.medications,
     kits: DEFAULT_SETTINGS.prescription.kits,
     selection: EMPTY_SELECTION,
+    invalidList: false,
     running: false,
     results: Object.freeze([]),
     result: '',
@@ -43,15 +47,26 @@ export function createPrescriptionFeature({ root = document, timeout } = {}) {
   };
 
   /** Lista nova (configuração): desarma o que saiu dela. */
-  function applySetting({ medications, kits }) {
+  function applySetting({ medications, kits }, invalidList = false) {
     const ids = new Set(medications.map((m) => m.id));
-    setState({ medications, kits, selection: Object.freeze(state.selection.filter((id) => ids.has(id))) });
+    setState({ medications, kits, invalidList, selection: Object.freeze(state.selection.filter((id) => ids.has(id))) });
+  }
+
+  /**
+   * Lista salva que não passou nas regras vira a de exemplo nas configurações: aqui ela some (nunca oferecer
+   * doses de exemplo no lugar das do médico sem ele saber) e o médico é avisado.
+   */
+  async function applyFromSettings(prescription) {
+    const ignored = await ctx.settings.ignoredKeys?.() ?? [];
+    if (!ignored.includes(SETTING_KEY)) { applySetting(prescription); return; }
+    applySetting({ medications: [], kits: [] }, true);
+    ctx.ui.notify({ level: 'error', text: `${TITLE}: ${RESULT.invalidList}` });
   }
 
   const select = (next) => { if (!state.running) setState({ selection: next }); };
 
   function summary({ results, stopped, error }) {
-    if (!stopped) return RESULT.filled;
+    if (!stopped) return RESULT.filled(results.filter((r) => r.status === 'skipped').length);
     const failed = results.find((r) => r.status === 'error');
     return failed ? RESULT.stopped(failed.label) : RESULT.notOpened(error);
   }
@@ -94,7 +109,7 @@ export function createPrescriptionFeature({ root = document, timeout } = {}) {
 
   async function loadSetting() {
     try {
-      applySetting(await ctx.settings.get(SETTING_KEY));
+      await applyFromSettings(await ctx.settings.get(SETTING_KEY));
     } catch (err) {
       ctx.ui.notify({ level: 'error', text: `${TITLE}: não consegui ler a lista configurada (${err?.message ?? err}); usando a lista de exemplo.` });
     }
@@ -107,7 +122,9 @@ export function createPrescriptionFeature({ root = document, timeout } = {}) {
       ctx = context;
       ctx.ui.registerSection({ id: FEATURE_ID, title: TITLE, screens: SCREENS, render });
       await loadSetting();
-      ctx.settings.subscribe((all) => applySetting(all[SETTING_KEY]));
+      ctx.settings.subscribe((all) => {
+        applyFromSettings(all[SETTING_KEY]).catch((err) => console.error('[helper-sghx] prescrição: falha ao aplicar a lista', err));
+      });
     },
   };
 }

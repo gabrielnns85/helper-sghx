@@ -158,7 +158,7 @@ describe('prescription: painel', () => {
     const t = await setup();
     check(t.med('dipirona-ev'));
     t.settings.emit({ medications: EXAMPLE_MEDICATIONS.slice(1), kits: [] });
-    expect(t.med('dipirona-ev')).toBeNull();
+    await vi.waitFor(() => expect(t.med('dipirona-ev')).toBeNull());
     expect(t.launch().disabled).toBe(true);
     expect(t.el.querySelector('button[data-kit]')).toBeNull();
   });
