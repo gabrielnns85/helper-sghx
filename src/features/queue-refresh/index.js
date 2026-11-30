@@ -1,14 +1,15 @@
 // Atualização automática da fila (#13, F1): na tela da fila, a cada 30 s clica em Atualizar
 // e reseleciona a fila definida (settings.queueRefresh). Não atualiza com modal aberto nem
 // durante a digitação; o painel mostra a fila acompanhada, "atualizado há X s", o estado e
-// o botão Pausar/Retomar (docs/funcionalidades.md §3). O intervalo é fixo nesta fase.
+// o botão Pausar/Retomar (docs/funcionalidades.md §3). O intervalo vem de settings.queueRefresh.intervalSec (#14).
 import { findQueue, isNoQueue } from '../../core/catalog.js';
 import { SCREEN } from '../../core/screen/index.js';
+import { DEFAULT_SETTINGS } from '../../core/storage/defaults.js';
 import { blockedReason, createTypingTracker } from './guards.js';
 import { RELOAD_TIMEOUT_MS, refreshQueue } from './refresh.js';
 
 const LOG = '[helper-sghx] atualizar fila';
-export const REFRESH_INTERVAL_MS = 30_000;
+const DEFAULT_INTERVAL_SEC = DEFAULT_SETTINGS.queueRefresh.intervalSec;
 /** Cadência de verificação: tenta de novo logo que o bloqueio some e mantém o "há X s" vivo. */
 const TICK_MS = 1000;
 /** Passou disto sem atualizar (× intervalo): alerta visível. */
@@ -31,12 +32,16 @@ const describeError = (err) => `${err?.name ?? 'Erro'}: ${err?.message ?? String
 const sinceText = (lastOkAt) =>
   lastOkAt === null ? 'Ainda não atualizou' : `Atualizado há ${Math.max(0, Math.floor((Date.now() - lastOkAt) / 1000))} s`;
 
+/** Intervalo da configuração em ms; sem valor inteiro, o padrão. */
+const intervalMsOf = (config) =>
+  (Number.isInteger(config.intervalSec) ? config.intervalSec : DEFAULT_INTERVAL_SEC) * 1000;
+
 /**
  * @param {{ root?: Document, refresh?: typeof refreshQueue, typing?: { isTyping(): boolean, stop(): void },
- *   intervalMs?: number, tickMs?: number, reloadTimeout?: number }} [opts]
+ *   tickMs?: number, reloadTimeout?: number }} [opts]
  */
 export function createQueueRefreshFeature({
-  root = document, refresh = refreshQueue, typing, intervalMs = REFRESH_INTERVAL_MS, tickMs = TICK_MS, reloadTimeout = RELOAD_TIMEOUT_MS,
+  root = document, refresh = refreshQueue, typing, tickMs = TICK_MS, reloadTimeout = RELOAD_TIMEOUT_MS,
 } = {}) {
   let ctx;
   let timer = null;
@@ -66,7 +71,7 @@ export function createQueueRefreshFeature({
     alert = null;
   }
 
-  function checkStale(now) {
+  function checkStale(now, intervalMs) {
     const limit = STALE_FACTOR * intervalMs;
     if (now - (view.lastOkAt ?? startedAt) <= limit) return;
     setAlert(`A fila não é atualizada há mais de ${Math.round(limit / 1000)} s`);
@@ -115,11 +120,12 @@ export function createQueueRefreshFeature({
         return setView({ status: inactive, queueLabel });
       }
       const now = Date.now();
+      const intervalMs = intervalMsOf(config);
       if (now - lastAttemptAt < intervalMs) return setView({ queueLabel });
       const reason = blockedReason({ root, typing: tracker });
       if (reason) {
         setView({ status: reason, queueLabel });
-        return checkStale(now);
+        return checkStale(now, intervalMs);
       }
       setView({ queueLabel });
       await runRefresh(config.queue, run);
