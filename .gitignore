@@ -6,6 +6,7 @@ legacy/
 
 # Artefatos de build
 dist/
+coverage/
 releases/
 *.zip
 node_modules/

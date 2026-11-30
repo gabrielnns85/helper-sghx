@@ -208,7 +208,7 @@ export async function ensureBrowser({ cacheDir, platform }, deps) {
   } catch (error) {
     const fallback = await newestInstalled({ cacheDir, platform }, deps);
     if (fallback) return fallback;
-    throw new Error(`Não foi possível baixar o Chrome for Testing (sem internet?): ${error.message}`);
+    throw new Error(`Não foi possível baixar o Chrome for Testing (sem internet?): ${error.message}`, { cause: error });
   }
   const options = { browser: Browser.CHROME, buildId, cacheDir, platform };
   const executablePath = deps.computeExecutablePath(options);

@@ -29,6 +29,8 @@ async function submitProvider(bridge) {
   try {
     await bridge.request('submitCloudProvider');
   } catch (err) {
+    // A mensagem da causa é copiada, mas a causa não é encadeada (`cause`): não carregar o objeto original.
+    // eslint-disable-next-line preserve-caught-error
     throw new Error(`Não foi possível clicar no entrar do Certificado em Nuvem (${err?.message ?? err})`);
   }
 }
@@ -56,6 +58,8 @@ async function fillPrivate(selector, value, root, label) {
   try {
     await setFieldValue(field, value, { root, verify: false });
   } catch (err) {
+    // Sem `cause` pelo mesmo motivo do clique em entrar: só o nome do erro vai para a mensagem.
+    // eslint-disable-next-line preserve-caught-error
     throw new Error(`Não foi possível preencher o campo de ${label} (${err.name})`);
   }
   if (field.value !== value) throw new Error(`O ${label} não ficou no campo da tela de login`);

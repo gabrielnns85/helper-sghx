@@ -13,7 +13,8 @@ function reloadOnRefresh({ delay = 0 } = {}) {
   $('#FilaToolbar_Atualizar').addEventListener('click', () => {
     setTimeout(() => {
       const body = $('#Fila_GridAcao tbody');
-      body.innerHTML = body.innerHTML; // mesmos dados, elementos novos
+      // eslint-disable-next-line no-self-assign -- mesmos dados, elementos novos
+      body.innerHTML = body.innerHTML;
     }, delay);
   });
 }
@@ -65,7 +66,7 @@ describe('refreshQueue', () => {
     const row = rowFor(5, 36, 1);
     const click = vi.fn();
     row.addEventListener('click', click);
-    expect(await refreshQueue({ queue: PEDIATRIA, reloadTimeout: TIMEOUT, reloadTimeout: 50 })).toBe('refreshed');
+    expect(await refreshQueue({ queue: PEDIATRIA, reloadTimeout: 50 })).toBe('refreshed');
     expect(click).toHaveBeenCalledTimes(1);
   });
 
@@ -75,7 +76,7 @@ describe('refreshQueue', () => {
     const clicked = vi.fn();
     document.querySelector('#Fila_GridAcao').addEventListener('click', clicked);
     const ortopedia = { codAcaoDestino: 5, codEspecialidade: 105, indSituacao: 1 };
-    expect(await refreshQueue({ queue: ortopedia, reloadTimeout: TIMEOUT, reloadTimeout: 50 })).toBe('queue-not-found');
+    expect(await refreshQueue({ queue: ortopedia, reloadTimeout: 50 })).toBe('queue-not-found');
     expect(clicked).not.toHaveBeenCalled();
   });
 
